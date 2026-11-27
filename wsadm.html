@@ -1,0 +1,614 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131c">
+<title>WS NEWS | Administração</title>
+
+<style>
+:root {
+  --bg:#10131c;
+  --panel:#191e2a;
+  --panel2:#202737;
+  --border:#2b3445;
+  --text:#f1f4fa;
+  --muted:#929db0;
+  --blue:#5685ff;
+  --green:#20c997;
+  --red:#f06565;
+  --yellow:#f5b942;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,Arial,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#login{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+}
+.login-card{
+  width:100%;max-width:390px;background:var(--panel);
+  border:1px solid var(--border);border-radius:20px;padding:28px;
+}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+.muted{color:var(--muted)}
+input,textarea,select{
+  width:100%;background:#111722;color:var(--text);
+  border:1px solid var(--border);border-radius:10px;
+  padding:12px;outline:none;margin-top:7px;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:110px}
+label{font-size:13px;color:var(--muted);display:block;margin-top:16px}
+.btn{
+  border:0;border-radius:10px;padding:11px 15px;
+  background:var(--blue);color:white;font-weight:700;
+}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+.btn.success{background:#087f60}
+.btn.danger{background:#923c47}
+.btn.full{width:100%;margin-top:18px}
+.error{color:#ff8585;font-size:13px;margin-top:12px}
+#app{min-height:100vh}
+.topbar{
+  height:68px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;background:var(--panel);
+  position:sticky;top:0;z-index:10;
+}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+.sidebar{
+  width:235px;padding:20px 14px;border-right:1px solid var(--border);
+  background:var(--panel);flex-shrink:0;
+}
+.nav-btn{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:13px;border:0;border-radius:10px;background:transparent;
+  color:var(--muted);text-align:left;margin-bottom:5px;
+}
+.nav-btn.active,.nav-btn:hover{
+  background:#263451;color:white;
+}
+.nav-btn .ico{width:22px;text-align:center}
+.main{padding:28px;width:100%;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:25px;margin:0 0 7px}
+h2{font-size:18px;margin:0 0 16px}
+.subtitle{color:var(--muted);font-size:14px;margin-bottom:25px}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:14px;margin-bottom:28px;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:19px;
+}
+.stat strong{font-size:28px;display:block;margin-top:8px}
+.stat small{color:var(--muted)}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:15px;padding:20px;margin-bottom:18px;
+}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.toolbar input{max-width:340px;margin:0}
+.news-list{display:grid;gap:13px}
+.news-card{
+  display:grid;grid-template-columns:145px 1fr;gap:17px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:14px;
+}
+.news-card img{
+  width:100%;height:125px;object-fit:cover;
+  border-radius:9px;background:var(--panel2);
+}
+.news-card h3{font-size:16px;margin:0 0 8px}
+.news-card p{
+  font-size:13px;line-height:1.55;color:var(--muted);
+  margin:0 0 10px;
+}
+.meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn{font-size:12px;padding:9px 11px}
+.badge{
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  font-size:11px;background:#30394a;color:#cbd5e5;
+}
+.badge.warning{background:#59451e;color:#ffda83}
+.empty{
+  padding:40px 15px;text-align:center;color:var(--muted);
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.form-grid .wide{grid-column:1/-1}
+.notice{
+  background:#252c3a;border:1px solid var(--border);
+  border-radius:10px;padding:13px;color:var(--muted);
+  font-size:13px;line-height:1.5;margin-bottom:18px;
+}
+.mobile-nav{display:none}
+@media(max-width:800px){
+  .sidebar{display:none}
+  .main{padding:20px 14px 90px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .topbar{padding:0 15px}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;
+    z-index:20;background:var(--panel);
+    border-top:1px solid var(--border);
+    justify-content:space-around;padding:8px 2px;
+  }
+  .mobile-nav button{
+    background:none;border:0;color:var(--muted);
+    font-size:10px;display:grid;gap:4px;justify-items:center;
+  }
+  .mobile-nav button.active{color:#8eafff}
+  .mobile-nav span{font-size:19px}
+}
+@media(max-width:520px){
+  .news-card{grid-template-columns:1fr}
+  .news-card img{height:180px}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .wide{grid-column:auto}
+  .stat{padding:14px}
+  .stat strong{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ACESSO -->
+<section id="login">
+  <div class="login-card">
+    <div class="logo">WS <span>NEWS</span></div>
+    <p class="muted">Central de controle editorial</p>
+
+    <label>Chave de acesso administrativo</label>
+    <input id="panelKey" type="password"
+      placeholder="Digite sua chave P_key"
+      autocomplete="current-password">
+
+    <button class="btn full" id="loginBtn" onclick="entrar()">
+      Acessar painel
+    </button>
+    <div id="loginError" class="error"></div>
+    <p class="muted" style="font-size:11px;margin-top:20px">
+      Acesso restrito à administração.
+    </p>
+  </div>
+</section>
+
+<!-- PAINEL -->
+<section id="app" class="hidden">
+
+  <header class="topbar">
+    <div class="logo">WS <span>NEWS</span></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="badge">ADMINISTRADOR</span>
+      <button class="btn secondary" onclick="sair()">Sair</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <button class="nav-btn active" data-page="dashboard" onclick="abrirAba('dashboard')">
+        <span class="ico">▦</span> Visão geral
+      </button>
+      <button class="nav-btn" data-page="fila" onclick="abrirAba('fila')">
+        <span class="ico">▤</span> Fila de entrada
+      </button>
+      <button class="nav-btn" data-page="minhas" onclick="abrirAba('minhas')">
+        <span class="ico">✎</span> Minhas notícias
+      </button>
+      <button class="nav-btn" data-page="rascunhos" onclick="abrirAba('rascunhos')">
+        <span class="ico">▧</span> Rascunhos
+      </button>
+      <button class="nav-btn" data-page="publicadas" onclick="abrirAba('publicadas')">
+        <span class="ico">▣</span> Publicadas
+      </button>
+    </aside>
+
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <h1>Visão geral</h1>
+        <p class="subtitle">Acompanhe a operação editorial do WS NEWS.</p>
+
+        <div class="stats">
+          <div class="stat">
+            <small>Na fila</small>
+            <strong id="statFila">—</strong>
+          </div>
+          <div class="stat">
+            <small>Minhas notícias</small>
+            <strong id="statMinhas">—</strong>
+          </div>
+          <div class="stat">
+            <small>Rascunhos</small>
+            <strong id="statRascunhos">—</strong>
+          </div>
+          <div class="stat">
+            <small>Publicadas</small>
+            <strong id="statPublicadas">—</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Central editorial</h2>
+          <p class="muted">
+            A fila recebe notícias capturadas do Blog do Gesso.
+            Você poderá revisar, editar e decidir o que será publicado.
+          </p>
+          <button class="btn" onclick="abrirAba('fila')">
+            Abrir fila de notícias
+          </button>
+        </div>
+
+        <div class="panel">
+          <h2>Adicionar notícia própria</h2>
+          <p class="muted">
+            Cadastre matérias produzidas pela sua própria equipe.
+          </p>
+          <button class="btn secondary" onclick="abrirAba('minhas')">
+            Criar notícia
+          </button>
+        </div>
+      </section>
+
+      <!-- FILA -->
+      <section class="page" id="page-fila">
+        <h1>Fila de entrada</h1>
+        <p class="subtitle">Notícias capturadas do Blog do Gesso.</p>
+
+        <div class="toolbar">
+          <input id="buscaFila" placeholder="Pesquisar notícia..."
+            oninput="renderizarFila()">
+          <button class="btn secondary" onclick="carregarFila()">
+            ↻ Atualizar
+          </button>
+        </div>
+
+        <div id="filaInfo" class="muted" style="margin-bottom:15px">
+          Carregando notícias...
+        </div>
+        <div id="newsList" class="news-list"></div>
+      </section>
+
+      <!-- MINHAS NOTÍCIAS -->
+      <section class="page" id="page-minhas">
+        <h1>Minhas notícias</h1>
+        <p class="subtitle">Crie matérias próprias para o WS NEWS.</p>
+
+        <div class="notice">
+          Este editor já está preparado visualmente. A gravação no banco,
+          o envio ao Telegram e a publicação serão conectados na próxima
+          etapa, por meio de uma operação protegida no servidor.
+        </div>
+
+        <div class="panel">
+          <form id="formNoticia" onsubmit="prepararNoticia(event)">
+            <div class="form-grid">
+
+              <div class="wide">
+                <label>Título da notícia *</label>
+                <input id="titulo" required maxlength="180"
+                  placeholder="Digite o título da matéria">
+              </div>
+
+              <div class="wide">
+                <label>Resumo *</label>
+                <textarea id="resumo" required maxlength="1000"
+                  placeholder="Escreva um resumo da notícia"></textarea>
+              </div>
+
+              <div class="wide">
+                <label>Conteúdo completo *</label>
+                <textarea id="conteudo" required
+                  style="min-height:240px"
+                  placeholder="Escreva o conteúdo completo da matéria"></textarea>
+              </div>
+
+              <div>
+                <label>Categoria</label>
+                <select id="categoria">
+                  <option value="">Selecione</option>
+                  <option value="Região do Cariri">Região do Cariri</option>
+                  <option value="Política">Política</option>
+                  <option value="Segurança">Segurança</option>
+                  <option value="Economia">Economia</option>
+                  <option value="Esportes">Esportes</option>
+                  <option value="Educação">Educação</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Tecnologia">Tecnologia</option>
+                  <option value="Brasil">Brasil</option>
+                  <option value="Mundo">Mundo</option>
+                  <option value="Entretenimento">Entretenimento</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Autor / crédito</label>
+                <input id="autor" placeholder="Nome do autor">
+              </div>
+
+              <div class="wide">
+                <label>URL da imagem de capa</label>
+                <input id="imagem" type="url"
+                  placeholder="https://...">
+              </div>
+
+              <div>
+                <label>Data da notícia</label>
+                <input id="dataNoticia" type="date">
+              </div>
+
+            </div>
+
+            <div class="actions">
+              <button class="btn" type="submit">
+                Preparar notícia
+              </button>
+              <button class="btn secondary" type="reset">
+                Limpar formulário
+              </button>
+            </div>
+          </form>
+          <div id="editorStatus" class="muted"
+            style="font-size:13px;margin-top:15px"></div>
+        </div>
+      </section>
+
+      <!-- RASCUNHOS -->
+      <section class="page" id="page-rascunhos">
+        <h1>Rascunhos</h1>
+        <p class="subtitle">Matérias salvas para revisão posterior.</p>
+        <div class="panel empty">
+          A integração dos rascunhos será habilitada na próxima etapa.
+        </div>
+      </section>
+
+      <!-- PUBLICADAS -->
+      <section class="page" id="page-publicadas">
+        <h1>Publicadas</h1>
+        <p class="subtitle">Histórico de notícias publicadas.</p>
+        <div class="panel empty">
+          O histórico será conectado ao banco na próxima etapa.
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="mobile-nav">
+    <button class="active" data-page="dashboard" onclick="abrirAba('dashboard')">
+      <span>▦</span>Início
+    </button>
+    <button data-page="fila" onclick="abrirAba('fila')">
+      <span>▤</span>Fila
+    </button>
+    <button data-page="minhas" onclick="abrirAba('minhas')">
+      <span>✎</span>Minhas
+    </button>
+    <button data-page="rascunhos" onclick="abrirAba('rascunhos')">
+      <span>▧</span>Rascunhos
+    </button>
+    <button data-page="publicadas" onclick="abrirAba('publicadas')">
+      <span>▣</span>Publicadas
+    </button>
+  </nav>
+</section>
+
+<script>
+const SUPABASE_URL = "https://lduurnskoulgxlugsluf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nz7KJkJ3--i2z1iK4qmHcA_pNpyr6NB";
+const PAINEL_ENDPOINT = SUPABASE_URL + "/functions/v1/painel_admin";
+
+let chavePainel = "";
+let noticiasFila = [];
+
+async function chamarPainel(dados) {
+  const resposta = await fetch(PAINEL_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY,
+      "x-panel-key": chavePainel
+    },
+    body: JSON.stringify(dados)
+  });
+
+  const resultado = await resposta.json().catch(() => ({}));
+
+  if (!resposta.ok || !resultado.success) {
+    throw new Error(resultado.erro || "Falha na comunicação com o servidor.");
+  }
+
+  return resultado;
+}
+
+async function entrar() {
+  const campo = document.getElementById("panelKey");
+  const erro = document.getElementById("loginError");
+  const botao = document.getElementById("loginBtn");
+
+  chavePainel = campo.value.trim();
+
+  if (!chavePainel) {
+    erro.textContent = "Digite sua chave de acesso.";
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "Verificando...";
+  erro.textContent = "";
+
+  try {
+    await chamarPainel({ acao: "listar" });
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+
+    await carregarFila();
+  } catch (e) {
+    chavePainel = "";
+    campo.value = "";
+    erro.textContent = e.message;
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Acessar painel";
+  }
+}
+
+function sair() {
+  chavePainel = "";
+  noticiasFila = [];
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("panelKey").value = "";
+  document.getElementById("loginError").textContent = "";
+}
+
+document.getElementById("panelKey").addEventListener("keydown", e => {
+  if (e.key === "Enter") entrar();
+});
+
+function abrirAba(nome) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("[data-page]").forEach(b => b.classList.remove("active"));
+
+  const pagina = document.getElementById("page-" + nome);
+  if (pagina) pagina.classList.add("active");
+
+  document.querySelectorAll(`[data-page="${nome}"]`)
+    .forEach(b => b.classList.add("active"));
+
+  if (nome === "fila") carregarFila();
+}
+
+async function carregarFila() {
+  const info = document.getElementById("filaInfo");
+  const lista = document.getElementById("newsList");
+
+  info.textContent = "Atualizando fila...";
+  lista.innerHTML = "";
+
+  try {
+    const resultado = await chamarPainel({ acao: "listar" });
+    noticiasFila = resultado.noticias || [];
+
+    info.textContent = noticiasFila.length + " notícia(s) aguardando decisão.";
+
+    document.getElementById("statFila").textContent = noticiasFila.length;
+
+    renderizarFila();
+  } catch (e) {
+    info.textContent = "Erro ao carregar: " + e.message;
+  }
+}
+
+function escapar(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[c]);
+}
+
+function formatarData(valor) {
+  if (!valor) return "Data não informada";
+  const d = new Date(valor);
+  return isNaN(d) ? "Data não informada" :
+    d.toLocaleString("pt-BR");
+}
+
+function renderizarFila() {
+  const lista = document.getElementById("newsList");
+  const busca = (document.getElementById("buscaFila").value || "").toLowerCase();
+
+  const filtradas = noticiasFila.filter(n =>
+    (n.titulo_origem || "").toLowerCase().includes(busca) ||
+    (n.resumo_origem || "").toLowerCase().includes(busca)
+  );
+
+  if (!filtradas.length) {
+    lista.innerHTML = '<div class="panel empty">Nenhuma notícia encontrada.</div>';
+    return;
+  }
+
+  lista.innerHTML = filtradas.map(n => {
+    const imagem = n.imagem_url_origem
+      ? `<img src="${escapar(n.imagem_url_origem)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+      : `<div style="height:125px;background:#252c3a;border-radius:9px;display:grid;place-items:center;color:#929db0">Sem imagem</div>`;
+
+    return `
+      <article class="news-card">
+        <div>${imagem}</div>
+        <div>
+          <div class="meta">
+            BLOG DO GESSO · ${escapar(formatarData(n.publicada_em_origem))}
+          </div>
+          <h3>${escapar(n.titulo_origem || "Sem título")}</h3>
+          <p>${escapar(n.resumo_origem || "Sem resumo disponível")}</p>
+          <span class="badge warning">Aguardando revisão</span>
+          <div class="actions">
+            <button class="btn secondary"
+              onclick="abrirOriginal('${escapar(n.url_origem)}')">
+              Ver original
+            </button>
+            <button class="btn secondary" disabled title="Será conectado à próxima etapa">
+              Editar
+            </button>
+            <button class="btn" disabled title="Será conectado à próxima etapa">
+              Gemini
+            </button>
+            <button class="btn success" disabled title="Será conectado à próxima etapa">
+              Aprovar
+            </button>
+            <button class="btn danger" disabled title="Será conectado à próxima etapa">
+              Descartar
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function abrirOriginal(url) {
+  if (!url || !url.startsWith("https://")) return;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function prepararNoticia(event) {
+  event.preventDefault();
+
+  const noticia = {
+    titulo: document.getElementById("titulo").value.trim(),
+    resumo: document.getElementById("resumo").value.trim(),
+    conteudo: document.getElementById("conteudo").value.trim(),
+    categoria: document.getElementById("categoria").value,
+    autor: document.getElementById("autor").value.trim(),
+    imagem: document.getElementById("imagem").value.trim(),
+    data: document.getElementById("dataNoticia").value
+  };
+
+  document.getElementById("editorStatus").textContent =
+    "Conteúdo preenchido. A gravação segura no Supabase será ativada na próxima etapa.";
+
+  console.log("Notícia preparada para integração:", noticia);
+}
+</script>
+
+</body>
+</html>
