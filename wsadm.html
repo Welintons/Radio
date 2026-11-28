@@ -91,6 +91,56 @@ h2{font-size:18px;margin:0 0 16px}
 .published-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center;justify-content:space-between}
 .published-toolbar input{max-width:340px;margin:0}
 .published-info{font-size:13px;color:var(--muted);margin-bottom:15px}
+
+/* COMPARAÇÃO GEMINI */
+.comparison-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.comparison-column{
+  min-width:0;
+  background:#111722;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+}
+.comparison-column h3{
+  font-size:16px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  margin:12px 0;
+}
+.comparison-column h4{
+  margin:16px 0 7px;
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.comparison-content{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:13px;
+  line-height:1.65;
+  color:var(--text);
+  max-height:420px;
+  overflow-y:auto;
+}
+.gemini-status-success{color:var(--green)}
+.gemini-status-error{color:#ff8585}
+.gemini-loading{
+  display:inline-block;
+  width:13px;
+  height:13px;
+  border:2px solid #929db0;
+  border-top-color:var(--blue);
+  border-radius:50%;
+  animation:geminiSpin .7s linear infinite;
+  vertical-align:middle;
+  margin-right:7px;
+}
+@keyframes geminiSpin{to{transform:rotate(360deg)}}
+
 @media(max-width:800px){
  .sidebar{display:none}
  .main{padding:20px 14px 90px}
@@ -113,6 +163,8 @@ h2{font-size:18px;margin:0 0 16px}
  .editor-footer .btn{flex:1}
  .batch-bar .btn{width:100%}
  .published-toolbar input{max-width:none}
+ .comparison-grid{grid-template-columns:1fr}
+ .comparison-content{max-height:350px}
 }
 </style>
 </head>
@@ -269,6 +321,7 @@ h2{font-size:18px;margin:0 0 16px}
   <button data-page="publicadas" onclick="abrirAba('publicadas')"><span>▣</span>Publicadas</button>
 </nav>
 
+<!-- MODAL DE EDIÇÃO -->
 <div class="modal-overlay" id="editorModal">
   <div class="modal">
     <div class="modal-header">
@@ -300,6 +353,58 @@ h2{font-size:18px;margin:0 0 16px}
   </div>
 </div>
 
+<!-- MODAL DE COMPARAÇÃO GEMINI -->
+<div class="modal-overlay" id="geminiModal">
+  <div class="modal" style="max-width:1200px">
+    <div class="modal-header">
+      <div>
+        <h2>Comparação editorial</h2>
+        <div class="muted" style="font-size:12px;margin-top:5px">
+          Original × Reescrita Gemini
+        </div>
+      </div>
+      <button class="close-btn" onclick="fecharGemini()">✕</button>
+    </div>
+
+    <div id="geminiStatus" class="notice">
+      Aguardando geração.
+    </div>
+
+    <div class="comparison-grid">
+      <div class="comparison-column">
+        <span class="badge">ORIGINAL</span>
+        <h3 id="originalTitulo">—</h3>
+
+        <h4>Resumo</h4>
+        <div id="originalResumo" class="comparison-content"></div>
+
+        <h4>Conteúdo</h4>
+        <div id="originalConteudo" class="comparison-content"></div>
+      </div>
+
+      <div class="comparison-column">
+        <span class="badge edited">GEMINI</span>
+        <h3 id="geminiTitulo">—</h3>
+
+        <h4>Resumo</h4>
+        <div id="geminiResumo" class="comparison-content"></div>
+
+        <h4>Conteúdo</h4>
+        <div id="geminiConteudo" class="comparison-content"></div>
+      </div>
+    </div>
+
+    <div class="editor-footer">
+      <button class="btn secondary" onclick="fecharGemini()">Fechar</button>
+
+      <button class="btn success" id="publicarGeminiBtn" disabled
+        title="A publicação segura da versão Gemini ainda não foi implementada no backend">
+        Publicar Gemini — indisponível
+      </button>
+    </div>
+  </div>
+</div>
+
 </section>
 
 <script>
@@ -308,6 +413,7 @@ const SUPABASE_KEY = "sb_publishable_nz7KJkJ3--i2z1iK4qmHcA_pNpyr6NB";
 
 const PAINEL_ENDPOINT = SUPABASE_URL + "/functions/v1/painel_admin";
 const GERENCIAR_ENDPOINT = SUPABASE_URL + "/functions/v1/gerenciar_noticias";
+const REESCREVER_ENDPOINT = SUPABASE_URL + "/functions/v1/reescrever_noticia";
 
 let chavePainel = "";
 let noticiasFila = [];
@@ -315,7 +421,9 @@ let noticiasPublicadas = [];
 let categoriasFila = [];
 let noticiaEmEdicao = null;
 let operacaoEmAndamento = false;
+let noticiaGeminiAtual = null;
 
+// COMUNICAÇÃO COM O PAINEL
 async function chamarPainel(dados) {
   const resposta = await fetch(PAINEL_ENDPOINT, {
     method: "POST",
@@ -336,7 +444,7 @@ async function chamarPainel(dados) {
   return resultado;
 }
 
-// NOVA FUNÇÃO INDEPENDENTE: DESCARTAR E DELETAR
+// DESCARTAR E DELETAR
 async function chamarGerenciador(dados) {
   const resposta = await fetch(GERENCIAR_ENDPOINT, {
     method: "POST",
@@ -355,6 +463,31 @@ async function chamarGerenciador(dados) {
       resultado.erro ||
       resultado.mensagem ||
       "Falha ao executar operação na notícia."
+    );
+  }
+
+  return resultado;
+}
+
+// COMUNICAÇÃO COM GEMINI
+async function chamarGemini(id) {
+  const resposta = await fetch(REESCREVER_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY,
+      "x-panel-key": chavePainel
+    },
+    body: JSON.stringify({ id })
+  });
+
+  const resultado = await resposta.json().catch(() => ({}));
+
+  if (!resposta.ok || resultado.success === false || resultado.sucesso === false) {
+    throw new Error(
+      resultado.erro ||
+      resultado.mensagem ||
+      "Falha ao gerar notícia com Gemini."
     );
   }
 
@@ -398,11 +531,14 @@ async function entrar() {
 
 function sair() {
   fecharEditor();
+  fecharGemini();
+
   chavePainel = "";
   noticiasFila = [];
   noticiasPublicadas = [];
   categoriasFila = [];
   noticiaEmEdicao = null;
+  noticiaGeminiAtual = null;
 
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
@@ -527,7 +663,7 @@ function renderizarFila() {
           <div class="actions">
             <button class="btn secondary" onclick="abrirOriginalPorId('${escapar(n.id)}')">Ver original</button>
             <button class="btn" onclick="editarNoticia('${escapar(n.id)}')">Editar</button>
-            <button class="btn secondary" disabled title="Ainda não conectado">Gemini</button>
+            <button class="btn secondary" onclick="gerarComGemini('${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>✦ Gemini</button>
             <button class="btn success" onclick="aprovarUma('${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>✓ Aprovar</button>
             <button class="btn danger" onclick="gerenciarNoticia('descartar','${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Descartar</button>
             <button class="btn danger" onclick="gerenciarNoticia('deletar','${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Deletar</button>
@@ -537,6 +673,121 @@ function renderizarFila() {
     `;
   }).join("");
 }
+
+// GEMINI: GERAÇÃO E COMPARAÇÃO
+async function gerarComGemini(id) {
+  if (operacaoEmAndamento) return;
+
+  const noticiaLista = noticiasFila.find(n => n.id === id);
+
+  if (!noticiaLista) {
+    alert("Notícia não encontrada na fila. Atualize a lista.");
+    return;
+  }
+
+  const modal = document.getElementById("geminiModal");
+  const status = document.getElementById("geminiStatus");
+
+  noticiaGeminiAtual = null;
+
+  document.getElementById("originalTitulo").textContent =
+    noticiaLista.editorial?.titulo || noticiaLista.titulo_origem || "Sem título";
+
+  document.getElementById("originalResumo").textContent =
+    noticiaLista.editorial?.resumo || noticiaLista.resumo_origem || "Sem resumo";
+
+  document.getElementById("originalConteudo").textContent =
+    noticiaLista.editorial?.conteudo || "Conteúdo editorial ainda não cadastrado.";
+
+  document.getElementById("geminiTitulo").textContent = "Aguardando geração...";
+  document.getElementById("geminiResumo").textContent = "Aguardando resposta do Gemini...";
+  document.getElementById("geminiConteudo").textContent = "Aguardando resposta do Gemini...";
+
+  status.className = "notice";
+  status.innerHTML = '<span class="gemini-loading"></span> Consultando o Gemini e preparando a reescrita...';
+
+  modal.classList.add("open");
+
+  operacaoEmAndamento = true;
+  atualizarBotoesOperacao();
+
+  try {
+    // Busca os dados editoriais completos antes de gerar.
+    const consulta = await chamarPainel({
+      acao: "obter",
+      id
+    });
+
+    const origem = consulta.noticia || {};
+    const editorial = origem.editorial || {};
+
+    document.getElementById("originalTitulo").textContent =
+      editorial.titulo || origem.titulo_origem || noticiaLista.titulo_origem || "Sem título";
+
+    document.getElementById("originalResumo").textContent =
+      editorial.resumo || origem.resumo_origem || noticiaLista.resumo_origem || "Sem resumo";
+
+    document.getElementById("originalConteudo").textContent =
+      editorial.conteudo || "Conteúdo editorial ainda não cadastrado. O registro original de captura contém título e resumo.";
+
+    // Envia o ID da origem, não o ID editorial.
+    const resultado = await chamarGemini(id);
+
+    // Aceita o formato de retorno documentado pela função.
+    const gemini =
+      resultado.noticia_gemini ||
+      resultado.gemini ||
+      resultado.reescrita ||
+      null;
+
+    if (!gemini) {
+      throw new Error(
+        resultado.erro ||
+        "O servidor respondeu, mas não retornou o objeto noticia_gemini. Verifique o formato da resposta da Edge Function."
+      );
+    }
+
+    if (!gemini.titulo || !gemini.resumo || !gemini.conteudo) {
+      throw new Error("A resposta do Gemini veio incompleta. Confira os campos título, resumo e conteúdo.");
+    }
+
+    noticiaGeminiAtual = {
+      origem_id: id,
+      noticia_id: resultado.noticia_id || origem.noticia_id || null,
+      gemini_id: gemini.id || null,
+      titulo: gemini.titulo,
+      resumo: gemini.resumo,
+      conteudo: gemini.conteudo
+    };
+
+    document.getElementById("geminiTitulo").textContent = gemini.titulo;
+    document.getElementById("geminiResumo").textContent = gemini.resumo;
+    document.getElementById("geminiConteudo").textContent = gemini.conteudo;
+
+    status.className = "notice gemini-status-success";
+    status.textContent =
+      "Reescrita concluída e salva em noticias_gemini. O conteúdo original foi preservado. A publicação da versão Gemini ainda não está habilitada.";
+
+  } catch (e) {
+    status.className = "notice gemini-status-error";
+    status.textContent = "Erro ao gerar com Gemini: " + e.message;
+
+    document.getElementById("geminiTitulo").textContent = "Não foi possível gerar";
+    document.getElementById("geminiResumo").textContent = "Verifique o erro acima.";
+    document.getElementById("geminiConteudo").textContent = "A reescrita não foi confirmada.";
+  } finally {
+    operacaoEmAndamento = false;
+    atualizarBotoesOperacao();
+  }
+}
+
+function fecharGemini() {
+  document.getElementById("geminiModal").classList.remove("open");
+}
+
+document.getElementById("geminiModal").addEventListener("click", e => {
+  if (e.target.id === "geminiModal") fecharGemini();
+});
 
 // DESCARTAR E DELETAR
 async function gerenciarNoticia(acao, id) {
@@ -1005,7 +1256,10 @@ document.getElementById("editorModal").addEventListener("click", e => {
 });
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") fecharEditor();
+  if (e.key === "Escape") {
+    fecharEditor();
+    fecharGemini();
+  }
 });
 
 // SALVAR EDIÇÃO
