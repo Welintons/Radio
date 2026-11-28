@@ -65,6 +65,7 @@ h2{font-size:18px;margin:0 0 16px}
 .badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:#30394a;color:#cbd5e5}
 .badge.warning{background:#59451e;color:#ffda83}
 .badge.edited{background:#203e5e;color:#a9ccff}
+.badge.published{background:#174b3d;color:#8ce8c9}
 .empty{padding:40px 15px;text-align:center;color:var(--muted)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .form-grid .wide{grid-column:1/-1}
@@ -84,9 +85,12 @@ h2{font-size:18px;margin:0 0 16px}
 .batch-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#202737;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px}
 .batch-bar strong{font-size:14px}
 .batch-bar small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
-#operacaoStatus{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.5}
-#operacaoStatus.success-text{color:var(--green)}
-#operacaoStatus.error{color:#ff8585}
+#operacaoStatus,#publicadasStatus{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+#operacaoStatus.success-text,#publicadasStatus.success-text{color:var(--green)}
+#operacaoStatus.error,#publicadasStatus.error{color:#ff8585}
+.published-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center;justify-content:space-between}
+.published-toolbar input{max-width:340px;margin:0}
+.published-info{font-size:13px;color:var(--muted);margin-bottom:15px}
 @media(max-width:800px){
  .sidebar{display:none}
  .main{padding:20px 14px 90px}
@@ -108,6 +112,7 @@ h2{font-size:18px;margin:0 0 16px}
  .modal-overlay{padding:10px}
  .editor-footer .btn{flex:1}
  .batch-bar .btn{width:100%}
+ .published-toolbar input{max-width:none}
 }
 </style>
 </head>
@@ -241,8 +246,16 @@ h2{font-size:18px;margin:0 0 16px}
 
 <section class="page" id="page-publicadas">
   <h1>Publicadas</h1>
-  <p class="subtitle">Histórico de notícias publicadas.</p>
-  <div class="panel empty">O histórico será conectado ao banco posteriormente.</div>
+  <p class="subtitle">Notícias atualmente disponíveis no site WS NEWS.</p>
+
+  <div class="published-toolbar">
+    <input id="buscaPublicadas" placeholder="Pesquisar notícia publicada..." oninput="renderizarPublicadas()">
+    <button class="btn secondary" id="atualizarPublicadasBtn" onclick="carregarPublicadas()">↻ Atualizar</button>
+  </div>
+
+  <div id="publicadasStatus"></div>
+  <div id="publicadasInfo" class="published-info">Carregando publicações...</div>
+  <div id="publicadasList" class="news-list"></div>
 </section>
 
 </main>
@@ -296,6 +309,7 @@ const PAINEL_ENDPOINT = SUPABASE_URL + "/functions/v1/painel_admin";
 
 let chavePainel = "";
 let noticiasFila = [];
+let noticiasPublicadas = [];
 let categoriasFila = [];
 let noticiaEmEdicao = null;
 let operacaoEmAndamento = false;
@@ -339,9 +353,12 @@ async function entrar() {
 
   try {
     await chamarPainel({ acao: "listar" });
+
     document.getElementById("login").classList.add("hidden");
     document.getElementById("app").classList.remove("hidden");
+
     await carregarFila();
+    await carregarPublicadas();
   } catch (e) {
     chavePainel = "";
     campo.value = "";
@@ -356,12 +373,17 @@ function sair() {
   fecharEditor();
   chavePainel = "";
   noticiasFila = [];
+  noticiasPublicadas = [];
   categoriasFila = [];
   noticiaEmEdicao = null;
+
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
   document.getElementById("panelKey").value = "";
   document.getElementById("loginError").textContent = "";
+
+  document.getElementById("statFila").textContent = "—";
+  document.getElementById("statPublicadas").textContent = "—";
 }
 
 document.getElementById("panelKey").addEventListener("keydown", e => {
@@ -379,6 +401,30 @@ function abrirAba(nome) {
   document.querySelectorAll(`[data-page="${nome}"]`).forEach(b => b.classList.add("active"));
 
   if (nome === "fila") carregarFila();
+  if (nome === "publicadas") carregarPublicadas();
+}
+
+// FUNÇÕES GERAIS
+function escapar(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[c]);
+}
+
+function formatarData(valor) {
+  if (!valor) return "Data não informada";
+
+  const d = new Date(valor);
+
+  return isNaN(d.getTime())
+    ? "Data não informada"
+    : d.toLocaleString("pt-BR");
+}
+
+function mostrarStatus(mensagem, classe, elementoId = "operacaoStatus") {
+  const elemento = document.getElementById(elementoId);
+  elemento.className = classe || "";
+  elemento.textContent = mensagem;
 }
 
 // FILA
@@ -397,6 +443,7 @@ async function carregarFila() {
 
     info.textContent = noticiasFila.length + " notícia(s) aguardando decisão.";
     document.getElementById("statFila").textContent = noticiasFila.length;
+
     document.getElementById("batchInfo").textContent =
       noticiasFila.length + " notícia(s) carregadas na fila.";
 
@@ -411,18 +458,6 @@ async function carregarFila() {
   }
 }
 
-function escapar(valor) {
-  return String(valor ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  })[c]);
-}
-
-function formatarData(valor) {
-  if (!valor) return "Data não informada";
-  const d = new Date(valor);
-  return isNaN(d.getTime()) ? "Data não informada" : d.toLocaleString("pt-BR");
-}
-
 function renderizarFila() {
   const lista = document.getElementById("newsList");
   const busca = (document.getElementById("buscaFila").value || "").toLowerCase();
@@ -430,7 +465,9 @@ function renderizarFila() {
   const filtradas = noticiasFila.filter(n => {
     const titulo = n.editorial?.titulo || n.titulo_origem || "";
     const resumo = n.editorial?.resumo || n.resumo_origem || "";
-    return titulo.toLowerCase().includes(busca) || resumo.toLowerCase().includes(busca);
+
+    return titulo.toLowerCase().includes(busca) ||
+      resumo.toLowerCase().includes(busca);
   });
 
   if (!filtradas.length) {
@@ -489,6 +526,7 @@ async function aprovarUma(id) {
   if (operacaoEmAndamento) return;
 
   const noticia = noticiasFila.find(n => n.id === id);
+
   if (!noticia) {
     alert("Notícia não encontrada na fila.");
     return;
@@ -513,8 +551,13 @@ async function aprovarUma(id) {
       id
     });
 
-    mostrarStatus(resultado.mensagem || "Notícia aprovada e publicada.", "success-text");
+    mostrarStatus(
+      resultado.mensagem || "Notícia aprovada e publicada.",
+      "success-text"
+    );
+
     await carregarFila();
+    await carregarPublicadas();
   } catch (e) {
     mostrarStatus("Erro ao aprovar: " + e.message, "error");
   } finally {
@@ -548,7 +591,7 @@ async function aprovarTodas() {
   operacaoEmAndamento = true;
   atualizarBotoesOperacao();
 
-  mostrarStatus("Processando aprovação em lote. Aguarde...", "");
+  mostrarStatus("Processando aprovação em lote...", "");
 
   try {
     const resultado = await chamarPainel({
@@ -561,13 +604,13 @@ async function aprovarTodas() {
 
     if (falhas > 0) {
       mostrarStatus(
-        `Processamento concluído parcialmente: ${aprovadas} aprovada(s), ${falhas} falha(s), de ${encontradas} encontrada(s). Consulte o resultado e os erros no servidor.`,
+        `Processamento concluído parcialmente: ${aprovadas} aprovada(s), ${falhas} falha(s), de ${encontradas} encontrada(s).`,
         "error"
       );
 
       if (Array.isArray(resultado.erros) && resultado.erros.length) {
         console.error("Falhas na aprovação em lote:", resultado.erros);
-        alert("Algumas notícias falharam. Detalhes no console do navegador e na resposta da função.");
+        alert("Algumas notícias falharam. Consulte o console do navegador e os registros da função.");
       }
     } else {
       mostrarStatus(
@@ -577,6 +620,7 @@ async function aprovarTodas() {
     }
 
     await carregarFila();
+    await carregarPublicadas();
   } catch (e) {
     mostrarStatus("Erro na aprovação em lote: " + e.message, "error");
   } finally {
@@ -585,20 +629,182 @@ async function aprovarTodas() {
   }
 }
 
-function mostrarStatus(mensagem, classe) {
-  const elemento = document.getElementById("operacaoStatus");
-  elemento.className = classe || "";
-  elemento.textContent = mensagem;
-}
-
 function atualizarBotoesOperacao() {
   const botaoTodas = document.getElementById("aprovarTodasBtn");
+
   botaoTodas.disabled = operacaoEmAndamento || noticiasFila.length === 0;
   botaoTodas.textContent = operacaoEmAndamento
     ? "Processando..."
     : "✓ Aprovar tudo";
 
   renderizarFila();
+  renderizarPublicadas();
+}
+
+// PUBLICADAS
+async function carregarPublicadas() {
+  const info = document.getElementById("publicadasInfo");
+  const lista = document.getElementById("publicadasList");
+  const botao = document.getElementById("atualizarPublicadasBtn");
+
+  info.textContent = "Atualizando notícias publicadas...";
+  lista.innerHTML = "";
+
+  botao.disabled = true;
+  botao.textContent = "Carregando...";
+
+  try {
+    const resultado = await chamarPainel({
+      acao: "listar_publicadas"
+    });
+
+    noticiasPublicadas = resultado.noticias || [];
+
+    document.getElementById("statPublicadas").textContent =
+      noticiasPublicadas.length;
+
+    info.textContent =
+      noticiasPublicadas.length + " notícia(s) atualmente publicada(s).";
+
+    renderizarPublicadas();
+  } catch (e) {
+    noticiasPublicadas = [];
+    document.getElementById("statPublicadas").textContent = "—";
+    info.textContent = "Erro ao carregar publicações: " + e.message;
+    lista.innerHTML =
+      '<div class="panel empty">Não foi possível carregar as notícias publicadas.</div>';
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "↻ Atualizar";
+  }
+}
+
+function renderizarPublicadas() {
+  const lista = document.getElementById("publicadasList");
+  const busca = (
+    document.getElementById("buscaPublicadas").value || ""
+  ).toLowerCase();
+
+  const filtradas = noticiasPublicadas.filter(n => {
+    const titulo = n.titulo || "";
+    const resumo = n.resumo || "";
+    const autor = n.autor || "";
+
+    return titulo.toLowerCase().includes(busca) ||
+      resumo.toLowerCase().includes(busca) ||
+      autor.toLowerCase().includes(busca);
+  });
+
+  if (!filtradas.length) {
+    lista.innerHTML = noticiasPublicadas.length
+      ? '<div class="panel empty">Nenhuma publicação corresponde à pesquisa.</div>'
+      : '<div class="panel empty">Nenhuma notícia publicada no momento.</div>';
+    return;
+  }
+
+  lista.innerHTML = filtradas.map(n => {
+    const imagemUrl = n.imagem_url || "";
+
+    const imagem = imagemUrl
+      ? `<img src="${escapar(imagemUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+      : `<div style="height:125px;background:#252c3a;border-radius:9px;display:grid;place-items:center;color:#929db0">Sem imagem</div>`;
+
+    const dataOriginal =
+      n.publicada_em_origem ||
+      n.origem?.publicada_em_origem ||
+      n.publicada_em;
+
+    const categoria = categoriasFila.find(
+      c => c.id === n.categoria_id
+    );
+
+    const categoriaHtml = categoria
+      ? `<span class="badge">${escapar(categoria.nome)}</span>`
+      : "";
+
+    const origemValida =
+      n.origem &&
+      n.origem.status === "aprovada_direta";
+
+    const botaoDespublicar = origemValida
+      ? `<button class="btn danger" onclick="despublicarNoticia('${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Despublicar</button>`
+      : `<button class="btn danger" disabled title="Não foi encontrada uma origem válida para esta publicação">Despublicar indisponível</button>`;
+
+    return `
+      <article class="news-card">
+        <div>${imagem}</div>
+        <div>
+          <div class="meta">WS NEWS · DATA ORIGINAL: ${escapar(formatarData(dataOriginal))}</div>
+          <h3>${escapar(n.titulo || "Sem título")}</h3>
+          <p>${escapar(n.resumo || "Sem resumo disponível")}</p>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+            <span class="badge published">Publicada</span>
+            ${categoriaHtml}
+            ${n.autor ? `<span class="badge">${escapar(n.autor)}</span>` : ""}
+          </div>
+          <div class="actions">
+            ${n.url_origem ? `<button class="btn secondary" onclick="abrirOriginal('${escapar(n.url_origem)}')">Ver original</button>` : ""}
+            ${botaoDespublicar}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+// DESPUBLICAR
+async function despublicarNoticia(id) {
+  if (operacaoEmAndamento) return;
+
+  const noticia = noticiasPublicadas.find(n => n.id === id);
+
+  if (!noticia) {
+    alert("Publicação não encontrada. Atualize a lista.");
+    return;
+  }
+
+  const confirmar = confirm(
+    `Confirma a despublicação desta notícia?\n\n` +
+    `${noticia.titulo || "Sem título"}\n\n` +
+    `Ela será retirada do site público e retornará à fila de revisão.\n\n` +
+    `O conteúdo editorial e a data original serão preservados.`
+  );
+
+  if (!confirmar) return;
+
+  operacaoEmAndamento = true;
+  atualizarBotoesOperacao();
+
+  mostrarStatus(
+    "Despublicando notícia. Aguarde...",
+    "",
+    "publicadasStatus"
+  );
+
+  try {
+    const resultado = await chamarPainel({
+      acao: "despublicar",
+      id
+    });
+
+    mostrarStatus(
+      resultado.mensagem || "Notícia despublicada e devolvida à fila.",
+      "success-text",
+      "publicadasStatus"
+    );
+
+    await carregarPublicadas();
+    await carregarFila();
+  } catch (e) {
+    mostrarStatus(
+      "Erro ao despublicar: " + e.message,
+      "error",
+      "publicadasStatus"
+    );
+  } finally {
+    operacaoEmAndamento = false;
+    atualizarBotoesOperacao();
+  }
 }
 
 // EDITOR
@@ -661,23 +867,30 @@ async function editarNoticia(id) {
 
 function converterParaDataInput(valor) {
   if (!valor) return "";
+
   const data = new Date(valor);
+
   if (Number.isNaN(data.getTime())) return "";
+
   const ano = data.getFullYear();
   const mes = String(data.getMonth() + 1).padStart(2, "0");
   const dia = String(data.getDate()).padStart(2, "0");
+
   return `${ano}-${mes}-${dia}`;
 }
 
 function preencherCategorias(categorias, selecionada) {
   const select = document.getElementById("editCategoria");
+
   select.innerHTML = '<option value="">Sem categoria</option>';
 
   categorias.forEach(categoria => {
     const option = document.createElement("option");
     option.value = categoria.id;
     option.textContent = categoria.nome;
+
     if (categoria.id === selecionada) option.selected = true;
+
     select.appendChild(option);
   });
 }
@@ -737,6 +950,7 @@ async function salvarEdicao(event) {
 
   try {
     const resultado = await chamarPainel(dados);
+
     status.className = "success-text";
     status.textContent = resultado.mensagem || "Edição salva com sucesso.";
 
