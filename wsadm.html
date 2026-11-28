@@ -305,7 +305,9 @@ h2{font-size:18px;margin:0 0 16px}
 <script>
 const SUPABASE_URL = "https://lduurnskoulgxlugsluf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nz7KJkJ3--i2z1iK4qmHcA_pNpyr6NB";
+
 const PAINEL_ENDPOINT = SUPABASE_URL + "/functions/v1/painel_admin";
+const GERENCIAR_ENDPOINT = SUPABASE_URL + "/functions/v1/gerenciar_noticias";
 
 let chavePainel = "";
 let noticiasFila = [];
@@ -329,6 +331,31 @@ async function chamarPainel(dados) {
 
   if (!resposta.ok || resultado.success === false || resultado.sucesso === false) {
     throw new Error(resultado.erro || resultado.mensagem || "Falha na comunicação com o servidor.");
+  }
+
+  return resultado;
+}
+
+// NOVA FUNÇÃO INDEPENDENTE: DESCARTAR E DELETAR
+async function chamarGerenciador(dados) {
+  const resposta = await fetch(GERENCIAR_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY,
+      "x-panel-key": chavePainel
+    },
+    body: JSON.stringify(dados)
+  });
+
+  const resultado = await resposta.json().catch(() => ({}));
+
+  if (!resposta.ok || resultado.success === false) {
+    throw new Error(
+      resultado.erro ||
+      resultado.mensagem ||
+      "Falha ao executar operação na notícia."
+    );
   }
 
   return resultado;
@@ -502,12 +529,82 @@ function renderizarFila() {
             <button class="btn" onclick="editarNoticia('${escapar(n.id)}')">Editar</button>
             <button class="btn secondary" disabled title="Ainda não conectado">Gemini</button>
             <button class="btn success" onclick="aprovarUma('${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>✓ Aprovar</button>
-            <button class="btn danger" disabled title="Ainda não conectado">Descartar</button>
+            <button class="btn danger" onclick="gerenciarNoticia('descartar','${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Descartar</button>
+            <button class="btn danger" onclick="gerenciarNoticia('deletar','${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Deletar</button>
           </div>
         </div>
       </article>
     `;
   }).join("");
+}
+
+// DESCARTAR E DELETAR
+async function gerenciarNoticia(acao, id) {
+  if (operacaoEmAndamento) return;
+
+  const noticia = noticiasFila.find(n => n.id === id);
+
+  if (!noticia) {
+    alert("Notícia não encontrada na fila. Atualize a lista.");
+    return;
+  }
+
+  const titulo =
+    noticia.editorial?.titulo ||
+    noticia.titulo_origem ||
+    "Notícia sem título";
+
+  let mensagem;
+
+  if (acao === "descartar") {
+    mensagem =
+      `Confirma o descarte desta notícia?\n\n${titulo}\n\n` +
+      `O registro será preservado no banco, mas receberá o status descartada.`;
+  } else if (acao === "deletar") {
+    mensagem =
+      `ATENÇÃO: EXCLUSÃO DEFINITIVA\n\n${titulo}\n\n` +
+      `Esta operação apagará permanentemente o registro da tabela noticias_origem.\n\n` +
+      `Essa ação não poderá ser desfeita. Deseja continuar?`;
+  } else {
+    return;
+  }
+
+  if (!confirm(mensagem)) return;
+
+  operacaoEmAndamento = true;
+  atualizarBotoesOperacao();
+
+  mostrarStatus(
+    acao === "descartar"
+      ? "Descartando notícia..."
+      : "Excluindo notícia definitivamente..."
+  );
+
+  try {
+    const resultado = await chamarGerenciador({
+      acao,
+      id
+    });
+
+    mostrarStatus(
+      resultado.mensagem ||
+        (acao === "descartar"
+          ? "Notícia descartada."
+          : "Notícia deletada."),
+      "success-text"
+    );
+
+    await carregarFila();
+  } catch (e) {
+    mostrarStatus(
+      "Erro ao " + (acao === "descartar" ? "descartar" : "deletar") +
+      ": " + e.message,
+      "error"
+    );
+  } finally {
+    operacaoEmAndamento = false;
+    atualizarBotoesOperacao();
+  }
 }
 
 function abrirOriginalPorId(id) {
