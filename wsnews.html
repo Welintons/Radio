@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>WS NEWS | Notícias do Cariri</title>
+<meta name="description" content="Acompanhe as principais notícias do Cariri no WS NEWS.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#f4f6fa;
+  --surface:#fff;
+  --dark:#101827;
+  --text:#202938;
+  --muted:#718096;
+  --blue:#2563eb;
+  --border:#e5eaf1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{background:var(--dark);color:white}
+.top{max-width:1150px;margin:auto;padding:22px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-size:25px;font-weight:900;letter-spacing:-1px}
+.brand span{color:#60a5fa}
+.tagline{font-size:12px;color:#aebbd0;margin-top:4px}
+.header-label{font-size:12px;color:#cbd5e1}
+nav{background:#182438;border-top:1px solid #26344a}
+.nav-inner{max-width:1150px;margin:auto;padding:12px 20px;display:flex;gap:22px;overflow-x:auto}
+nav a{color:#dbeafe;text-decoration:none;font-size:13px;white-space:nowrap}
+nav a:hover{color:white}
+.container{max-width:1150px;margin:28px auto;padding:0 20px}
+.page-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}
+h1{font-size:27px;margin:0 0 6px}
+.subtitle{color:var(--muted);font-size:14px}
+.search{width:260px;max-width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:9px;font-size:14px;outline:none}
+.search:focus{border-color:var(--blue)}
+.featured{display:grid;grid-template-columns:1.4fr 1fr;background:white;border-radius:15px;overflow:hidden;border:1px solid var(--border);margin-bottom:32px;min-height:280px}
+.featured-image{width:100%;height:100%;min-height:280px;object-fit:cover;background:#dce5f1}
+.featured-content{padding:30px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{color:var(--blue);font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px}
+.featured h2{font-size:27px;line-height:1.2;margin:13px 0}
+.featured p{font-size:14px;line-height:1.6;color:#64748b}
+.meta{font-size:12px;color:var(--muted);margin-top:12px}
+.read{display:inline-block;margin-top:18px;background:var(--blue);color:white;padding:11px 17px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:bold;width:max-content}
+.section-title{font-size:19px;margin:0 0 17px}
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.news-card{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.news-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px #17203312}
+.news-image{width:100%;height:180px;object-fit:cover;background:#e5eaf1}
+.news-body{padding:18px;display:flex;flex-direction:column;flex:1}
+.news-body h3{font-size:17px;line-height:1.35;margin:9px 0}
+.news-body p{font-size:13px;color:#64748b;line-height:1.55;margin:0}
+.news-body a{color:var(--blue);text-decoration:none;font-weight:bold;font-size:13px;margin-top:auto;padding-top:17px}
+.empty,.loading{background:white;padding:35px;text-align:center;border-radius:12px;color:var(--muted);grid-column:1/-1}
+.article{max-width:850px;margin:auto;background:white;padding:35px;border-radius:14px;border:1px solid var(--border)}
+.article h1{font-size:34px;line-height:1.2;margin:12px 0}
+.article-image{width:100%;max-height:450px;object-fit:cover;border-radius:10px;margin:20px 0}
+.article-summary{font-size:18px;line-height:1.6;color:#536174}
+.article-content{font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:25px}
+.article-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+.action{padding:11px 15px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:bold;background:#eaf1ff;color:#1d4ed8}
+.back{display:inline-block;margin-bottom:20px;color:var(--blue);text-decoration:none;font-size:14px}
+footer{margin-top:55px;background:var(--dark);color:#aebbd0;padding:30px 20px;text-align:center;font-size:12px}
+footer strong{color:white}
+.hidden{display:none!important}
+@media(max-width:800px){
+ .featured{grid-template-columns:1fr}
+ .featured-image{height:220px;min-height:0}
+ .news-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+ .top{padding:18px}
+ .header-label{display:none}
+ .container{margin:22px auto;padding:0 14px}
+ .page-heading{align-items:stretch;flex-direction:column}
+ .search{width:100%}
+ .news-grid{grid-template-columns:1fr}
+ .featured-content{padding:22px}
+ .featured h2{font-size:23px}
+ .article{padding:20px}
+ .article h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div>
+      <div class="brand">WS <span>NEWS</span></div>
+      <div class="tagline">Informação e notícias do Cariri</div>
+    </div>
+    <div class="header-label">NOTÍCIAS • INFORMAÇÃO • ATUALIDADE</div>
+  </div>
+  <nav>
+    <div class="nav-inner">
+      <a href="./">Início</a>
+      <a href="#ultimas">Últimas notícias</a>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+  <section id="home">
+    <div class="page-heading">
+      <div>
+        <h1>Últimas notícias</h1>
+        <div class="subtitle">Acompanhe o que acontece no Cariri.</div>
+      </div>
+      <input id="busca" class="search" type="search" placeholder="Pesquisar notícias...">
+    </div>
+
+    <div id="destaque"></div>
+
+    <section id="ultimas">
+      <h2 class="section-title">Mais recentes</h2>
+      <div id="lista" class="news-grid">
+        <div class="loading">Carregando notícias...</div>
+      </div>
+    </section>
+  </section>
+
+  <section id="paginaNoticia" class="hidden">
+    <a class="back" href="./">← Voltar para notícias</a>
+    <div id="artigo"></div>
+  </section>
+</main>
+
+<footer>
+  <strong>WS NEWS</strong><br><br>
+  Notícias e informação do Cariri.<br>
+  © <span id="ano"></span> WS NEWS. Todos os direitos reservados.
+</footer>
+
+<script>
+const SUPABASE_URL = "https://lduurnskoulgxlugsluf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nz7KJkJ3--i2z1iK4qmHcA_pNpyr6NB";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let noticias = [];
+
+const $ = id => document.getElementById(id);
+
+function escapar(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[caractere]);
+}
+
+function dataFormatada(valor) {
+  if (!valor) return "";
+  const data = new Date(valor);
+  if (Number.isNaN(data.getTime())) return "";
+  return data.toLocaleDateString("pt-BR", {
+    day:"2-digit", month:"long", year:"numeric"
+  });
+}
+
+function dataNoticia(n) {
+  return n.publicada_em || n.created_at;
+}
+
+function imagemValida(url) {
+  if (!url) return "";
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" ? u.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function imagemHTML(url, classe) {
+  const src = imagemValida(url);
+  if (!src) return `<div class="${classe}"></div>`;
+  return `<img class="${classe}" src="${escapar(src)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
+}
+
+function resumoCurto(texto, limite=150) {
+  const t = String(texto || "");
+  return t.length > limite ? t.slice(0, limite).trim() + "..." : t;
+}
+
+function renderizarDestaque(n) {
+  if (!n) {
+    $("destaque").innerHTML = "";
+    return;
+  }
+
+  $("destaque").innerHTML = `
+    <article class="featured">
+      ${imagemHTML(n.imagem_url, "featured-image")}
+      <div class="featured-content">
+        <div class="eyebrow">Destaque</div>
+        <h2>${escapar(n.titulo)}</h2>
+        <p>${escapar(resumoCurto(n.resumo, 220))}</p>
+        <div class="meta">${escapar(dataFormatada(dataNoticia(n)))} ${n.autor ? " • " + escapar(n.autor) : ""}</div>
+        <a class="read" href="?noticia=${encodeURIComponent(n.id)}">Ler notícia</a>
+      </div>
+    </article>
+  `;
+}
+
+function renderizarLista(items) {
+  if (!items.length) {
+    $("lista").innerHTML = `<div class="empty">Nenhuma notícia encontrada.</div>`;
+    return;
+  }
+
+  $("lista").innerHTML = items.map(n => `
+    <article class="news-card">
+      ${imagemHTML(n.imagem_url, "news-image")}
+      <div class="news-body">
+        <div class="eyebrow">Notícia</div>
+        <h3>${escapar(n.titulo)}</h3>
+        <p>${escapar(resumoCurto(n.resumo, 145))}</p>
+        <div class="meta">${escapar(dataFormatada(dataNoticia(n)))}</div>
+        <a href="?noticia=${encodeURIComponent(n.id)}">Continuar lendo →</a>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function carregarNoticias() {
+  $("lista").innerHTML = `<div class="loading">Carregando notícias...</div>`;
+
+  const { data, error } = await db
+    .from("noticias")
+    .select("id,titulo,resumo,conteudo,imagem_url,autor,url_origem,publicada_em,created_at")
+    .eq("status", "publicada")
+    .order("publicada_em", { ascending:false, nullsFirst:false })
+    .order("created_at", { ascending:false })
+    .limit(60);
+
+  if (error) {
+    console.error("Erro ao carregar notícias:", error);
+    $("lista").innerHTML = `<div class="empty">Não foi possível carregar as notícias. Tente novamente mais tarde.</div>`;
+    return;
+  }
+
+  noticias = data || [];
+  renderizarDestaque(noticias[0]);
+  renderizarLista(noticias.slice(1));
+}
+
+function pesquisar() {
+  const termo = $("busca").value.trim().toLocaleLowerCase("pt-BR");
+
+  const filtradas = noticias.filter(n =>
+    (n.titulo || "").toLocaleLowerCase("pt-BR").includes(termo) ||
+    (n.resumo || "").toLocaleLowerCase("pt-BR").includes(termo)
+  );
+
+  if (!termo) {
+    renderizarDestaque(noticias[0]);
+    renderizarLista(noticias.slice(1));
+    return;
+  }
+
+  $("destaque").innerHTML = "";
+  renderizarLista(filtradas);
+}
+
+async function abrirNoticia(id) {
+  $("home").classList.add("hidden");
+  $("paginaNoticia").classList.remove("hidden");
+  $("artigo").innerHTML = `<div class="loading">Carregando notícia...</div>`;
+
+  const { data, error } = await db
+    .from("noticias")
+    .select("id,titulo,resumo,conteudo,imagem_url,autor,url_origem,publicada_em,created_at")
+    .eq("id", id)
+    .eq("status", "publicada")
+    .maybeSingle();
+
+  if (error || !data) {
+    $("artigo").innerHTML = `<div class="empty">Notícia não encontrada ou indisponível.</div>`;
+    return;
+  }
+
+  const link = window.location.href;
+  const textoCompartilhar = encodeURIComponent(data.titulo + " - " + link);
+  const whatsapp = "https://wa.me/?text=" + textoCompartilhar;
+  const origem = imagemValida(data.url_origem);
+
+  $("artigo").innerHTML = `
+    <article class="article">
+      <div class="eyebrow">WS NEWS • NOTÍCIAS</div>
+      <h1>${escapar(data.titulo)}</h1>
+      <div class="meta">
+        ${escapar(dataFormatada(dataNoticia(data)))}
+        ${data.autor ? " • Por " + escapar(data.autor) : ""}
+      </div>
+      ${imagemHTML(data.imagem_url, "article-image")}
+      <div class="article-summary">${escapar(data.resumo)}</div>
+      <div class="article-content">${escapar(data.conteudo || data.resumo)}</div>
+      <div class="article-actions">
+        <a class="action" href="${escapar(whatsapp)}" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+        ${origem ? `<a class="action" href="${escapar(origem)}" target="_blank" rel="noopener">Fonte original</a>` : ""}
+      </div>
+    </article>
+  `;
+}
+
+function iniciar() {
+  $("ano").textContent = new Date().getFullYear();
+  $("busca").addEventListener("input", pesquisar);
+
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("noticia");
+
+  if (id) {
+    abrirNoticia(id);
+  } else {
+    carregarNoticias();
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>
