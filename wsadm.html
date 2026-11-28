@@ -57,7 +57,7 @@ h2{font-size:18px;margin:0 0 16px}
 .news-list{display:grid;gap:13px}
 .news-card{display:grid;grid-template-columns:145px 1fr;gap:17px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px}
 .news-card img{width:100%;height:125px;object-fit:cover;border-radius:9px;background:var(--panel2)}
-.news-card h3{font-size:16px;margin:0 0 8px}
+.news-card h3{font-size:16px;margin:0 0 8px;overflow-wrap:anywhere}
 .news-card p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 10px}
 .meta{font-size:11px;color:var(--muted);margin-bottom:8px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -91,54 +91,14 @@ h2{font-size:18px;margin:0 0 16px}
 .published-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center;justify-content:space-between}
 .published-toolbar input{max-width:340px;margin:0}
 .published-info{font-size:13px;color:var(--muted);margin-bottom:15px}
-
-/* COMPARAÇÃO GEMINI */
-.comparison-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
-}
-.comparison-column{
-  min-width:0;
-  background:#111722;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:15px;
-}
-.comparison-column h3{
-  font-size:16px;
-  line-height:1.5;
-  overflow-wrap:anywhere;
-  margin:12px 0;
-}
-.comparison-column h4{
-  margin:16px 0 7px;
-  font-size:12px;
-  color:var(--muted);
-  text-transform:uppercase;
-}
-.comparison-content{
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  font-size:13px;
-  line-height:1.65;
-  color:var(--text);
-  max-height:420px;
-  overflow-y:auto;
-}
+.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.comparison-column{min-width:0;background:#111722;border:1px solid var(--border);border-radius:12px;padding:15px}
+.comparison-column h3{font-size:16px;line-height:1.5;overflow-wrap:anywhere;margin:12px 0}
+.comparison-column h4{margin:16px 0 7px;font-size:12px;color:var(--muted);text-transform:uppercase}
+.comparison-content{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65;color:var(--text);max-height:420px;overflow-y:auto}
 .gemini-status-success{color:var(--green)}
 .gemini-status-error{color:#ff8585}
-.gemini-loading{
-  display:inline-block;
-  width:13px;
-  height:13px;
-  border:2px solid #929db0;
-  border-top-color:var(--blue);
-  border-radius:50%;
-  animation:geminiSpin .7s linear infinite;
-  vertical-align:middle;
-  margin-right:7px;
-}
+.gemini-loading{display:inline-block;width:13px;height:13px;border:2px solid #929db0;border-top-color:var(--blue);border-radius:50%;animation:geminiSpin .7s linear infinite;vertical-align:middle;margin-right:7px}
 @keyframes geminiSpin{to{transform:rotate(360deg)}}
 
 @media(max-width:800px){
@@ -234,9 +194,7 @@ h2{font-size:18px;margin:0 0 16px}
       <strong>Central de aprovação</strong>
       <small id="batchInfo">Aguardando carregamento da fila.</small>
     </div>
-    <button class="btn success" id="aprovarTodasBtn" onclick="aprovarTodas()" disabled>
-      ✓ Aprovar tudo
-    </button>
+    <button class="btn success" id="aprovarTodasBtn" onclick="aprovarTodas()" disabled>✓ Aprovar tudo</button>
   </div>
 
   <div id="operacaoStatus"></div>
@@ -321,7 +279,6 @@ h2{font-size:18px;margin:0 0 16px}
   <button data-page="publicadas" onclick="abrirAba('publicadas')"><span>▣</span>Publicadas</button>
 </nav>
 
-<!-- MODAL DE EDIÇÃO -->
 <div class="modal-overlay" id="editorModal">
   <div class="modal">
     <div class="modal-header">
@@ -353,31 +310,24 @@ h2{font-size:18px;margin:0 0 16px}
   </div>
 </div>
 
-<!-- MODAL DE COMPARAÇÃO GEMINI -->
 <div class="modal-overlay" id="geminiModal">
   <div class="modal" style="max-width:1200px">
     <div class="modal-header">
       <div>
         <h2>Comparação editorial</h2>
-        <div class="muted" style="font-size:12px;margin-top:5px">
-          Original × Reescrita Gemini
-        </div>
+        <div class="muted" style="font-size:12px;margin-top:5px">Original × Reescrita Gemini</div>
       </div>
       <button class="close-btn" onclick="fecharGemini()">✕</button>
     </div>
 
-    <div id="geminiStatus" class="notice">
-      Aguardando geração.
-    </div>
+    <div id="geminiStatus" class="notice">Aguardando geração.</div>
 
     <div class="comparison-grid">
       <div class="comparison-column">
         <span class="badge">ORIGINAL</span>
         <h3 id="originalTitulo">—</h3>
-
         <h4>Resumo</h4>
         <div id="originalResumo" class="comparison-content"></div>
-
         <h4>Conteúdo</h4>
         <div id="originalConteudo" class="comparison-content"></div>
       </div>
@@ -385,10 +335,8 @@ h2{font-size:18px;margin:0 0 16px}
       <div class="comparison-column">
         <span class="badge edited">GEMINI</span>
         <h3 id="geminiTitulo">—</h3>
-
         <h4>Resumo</h4>
         <div id="geminiResumo" class="comparison-content"></div>
-
         <h4>Conteúdo</h4>
         <div id="geminiConteudo" class="comparison-content"></div>
       </div>
@@ -396,9 +344,7 @@ h2{font-size:18px;margin:0 0 16px}
 
     <div class="editor-footer">
       <button class="btn secondary" onclick="fecharGemini()">Fechar</button>
-
-      <button class="btn success" id="publicarGeminiBtn" disabled
-        title="A publicação segura da versão Gemini ainda não foi implementada no backend">
+      <button class="btn success" id="publicarGeminiBtn" disabled title="A publicação segura da versão Gemini ainda não foi implementada no backend">
         Publicar Gemini — indisponível
       </button>
     </div>
@@ -408,10 +354,18 @@ h2{font-size:18px;margin:0 0 16px}
 </section>
 
 <script>
+"use strict";
+
 const SUPABASE_URL = "https://lduurnskoulgxlugsluf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nz7KJkJ3--i2z1iK4qmHcA_pNpyr6NB";
 
-const PAINEL_ENDPOINT = SUPABASE_URL + "/functions/v1/painel_admin";
+/*
+  NOVO ENDPOINT ADMINISTRATIVO.
+  A Edge Function wsnews_admin precisa ser criada e implantada
+  antes de utilizar este painel.
+*/
+const PAINEL_ENDPOINT = SUPABASE_URL + "/functions/v1/wsnews_admin";
+
 const GERENCIAR_ENDPOINT = SUPABASE_URL + "/functions/v1/gerenciar_noticias";
 const REESCREVER_ENDPOINT = SUPABASE_URL + "/functions/v1/reescrever_noticia";
 
@@ -423,7 +377,74 @@ let noticiaEmEdicao = null;
 let operacaoEmAndamento = false;
 let noticiaGeminiAtual = null;
 
-// COMUNICAÇÃO COM O PAINEL
+// FUNÇÕES AUXILIARES
+function escapar(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[c]);
+}
+
+function texto(valor) {
+  return String(valor ?? "");
+}
+
+function formatarData(valor) {
+  if (!valor) return "Data não informada";
+
+  const d = new Date(valor);
+
+  return isNaN(d.getTime())
+    ? "Data não informada"
+    : d.toLocaleString("pt-BR");
+}
+
+function converterParaDataInput(valor) {
+  if (!valor) return "";
+
+  const data = new Date(valor);
+
+  if (Number.isNaN(data.getTime())) return "";
+
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+
+  return `${ano}-${mes}-${dia}`;
+}
+
+function mostrarStatus(mensagem, classe = "", elementoId = "operacaoStatus") {
+  const elemento = document.getElementById(elementoId);
+  if (!elemento) return;
+
+  elemento.className = classe;
+  elemento.textContent = mensagem;
+}
+
+function validarUrl(url) {
+  if (!url) return false;
+
+  try {
+    const endereco = new URL(url);
+    return endereco.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function abrirOriginal(url) {
+  if (!validarUrl(url)) {
+    alert("O link original não está disponível ou não é válido.");
+    return;
+  }
+
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+// COMUNICAÇÃO COM O PAINEL ADMINISTRATIVO
 async function chamarPainel(dados) {
   const resposta = await fetch(PAINEL_ENDPOINT, {
     method: "POST",
@@ -438,7 +459,13 @@ async function chamarPainel(dados) {
   const resultado = await resposta.json().catch(() => ({}));
 
   if (!resposta.ok || resultado.success === false || resultado.sucesso === false) {
-    throw new Error(resultado.erro || resultado.mensagem || "Falha na comunicação com o servidor.");
+    const mensagem =
+      resultado.erro ||
+      resultado.mensagem ||
+      resultado.error ||
+      `Erro HTTP ${resposta.status}`;
+
+    throw new Error(mensagem);
   }
 
   return resultado;
@@ -458,11 +485,11 @@ async function chamarGerenciador(dados) {
 
   const resultado = await resposta.json().catch(() => ({}));
 
-  if (!resposta.ok || resultado.success === false) {
+  if (!resposta.ok || resultado.success === false || resultado.sucesso === false) {
     throw new Error(
       resultado.erro ||
       resultado.mensagem ||
-      "Falha ao executar operação na notícia."
+      `Erro HTTP ${resposta.status}`
     );
   }
 
@@ -487,7 +514,7 @@ async function chamarGemini(id) {
     throw new Error(
       resultado.erro ||
       resultado.mensagem ||
-      "Falha ao gerar notícia com Gemini."
+      `Erro HTTP ${resposta.status}`
     );
   }
 
@@ -519,10 +546,12 @@ async function entrar() {
 
     await carregarFila();
     await carregarPublicadas();
+
   } catch (e) {
     chavePainel = "";
     campo.value = "";
     erro.textContent = e.message;
+
   } finally {
     botao.disabled = false;
     botao.textContent = "Acessar painel";
@@ -546,7 +575,12 @@ function sair() {
   document.getElementById("loginError").textContent = "";
 
   document.getElementById("statFila").textContent = "—";
+  document.getElementById("statMinhas").textContent = "—";
+  document.getElementById("statRascunhos").textContent = "—";
   document.getElementById("statPublicadas").textContent = "—";
+
+  document.getElementById("newsList").innerHTML = "";
+  document.getElementById("publicadasList").innerHTML = "";
 }
 
 document.getElementById("panelKey").addEventListener("keydown", e => {
@@ -567,30 +601,7 @@ function abrirAba(nome) {
   if (nome === "publicadas") carregarPublicadas();
 }
 
-// FUNÇÕES GERAIS
-function escapar(valor) {
-  return String(valor ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  })[c]);
-}
-
-function formatarData(valor) {
-  if (!valor) return "Data não informada";
-
-  const d = new Date(valor);
-
-  return isNaN(d.getTime())
-    ? "Data não informada"
-    : d.toLocaleString("pt-BR");
-}
-
-function mostrarStatus(mensagem, classe, elementoId = "operacaoStatus") {
-  const elemento = document.getElementById(elementoId);
-  elemento.className = classe || "";
-  elemento.textContent = mensagem;
-}
-
-// FILA
+// FILA DE ENTRADA
 async function carregarFila() {
   const info = document.getElementById("filaInfo");
   const lista = document.getElementById("newsList");
@@ -601,8 +612,8 @@ async function carregarFila() {
   try {
     const resultado = await chamarPainel({ acao: "listar" });
 
-    noticiasFila = resultado.noticias || [];
-    categoriasFila = resultado.categorias || [];
+    noticiasFila = Array.isArray(resultado.noticias) ? resultado.noticias : [];
+    categoriasFila = Array.isArray(resultado.categorias) ? resultado.categorias : [];
 
     info.textContent = noticiasFila.length + " notícia(s) aguardando decisão.";
     document.getElementById("statFila").textContent = noticiasFila.length;
@@ -614,23 +625,24 @@ async function carregarFila() {
       noticiasFila.length === 0 || operacaoEmAndamento;
 
     renderizarFila();
+
   } catch (e) {
     info.textContent = "Erro ao carregar: " + e.message;
     document.getElementById("batchInfo").textContent = "Não foi possível carregar a fila.";
     document.getElementById("aprovarTodasBtn").disabled = true;
+    lista.innerHTML = '<div class="panel empty">Não foi possível carregar a fila.</div>';
   }
 }
 
 function renderizarFila() {
   const lista = document.getElementById("newsList");
-  const busca = (document.getElementById("buscaFila").value || "").toLowerCase();
+  const busca = texto(document.getElementById("buscaFila").value).toLowerCase();
 
   const filtradas = noticiasFila.filter(n => {
-    const titulo = n.editorial?.titulo || n.titulo_origem || "";
-    const resumo = n.editorial?.resumo || n.resumo_origem || "";
+    const titulo = texto(n.editorial?.titulo || n.titulo_origem).toLowerCase();
+    const resumo = texto(n.editorial?.resumo || n.resumo_origem).toLowerCase();
 
-    return titulo.toLowerCase().includes(busca) ||
-      resumo.toLowerCase().includes(busca);
+    return titulo.includes(busca) || resumo.includes(busca);
   });
 
   if (!filtradas.length) {
@@ -644,13 +656,15 @@ function renderizarFila() {
     const resumo = editorial.resumo || n.resumo_origem || "Sem resumo disponível";
     const imagemUrl = editorial.imagem_url || n.imagem_url_origem || "";
 
-    const imagem = imagemUrl
+    const imagem = validarUrl(imagemUrl)
       ? `<img src="${escapar(imagemUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">`
       : `<div style="height:125px;background:#252c3a;border-radius:9px;display:grid;place-items:center;color:#929db0">Sem imagem</div>`;
 
     const indicadorEdicao = editorial.id
       ? '<span class="badge edited">Edição salva</span>'
       : '<span class="badge warning">Aguardando revisão</span>';
+
+    const idSeguro = escapar(n.id);
 
     return `
       <article class="news-card">
@@ -661,12 +675,12 @@ function renderizarFila() {
           <p>${escapar(resumo)}</p>
           ${indicadorEdicao}
           <div class="actions">
-            <button class="btn secondary" onclick="abrirOriginalPorId('${escapar(n.id)}')">Ver original</button>
-            <button class="btn" onclick="editarNoticia('${escapar(n.id)}')">Editar</button>
-            <button class="btn secondary" onclick="gerarComGemini('${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>✦ Gemini</button>
-            <button class="btn success" onclick="aprovarUma('${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>✓ Aprovar</button>
-            <button class="btn danger" onclick="gerenciarNoticia('descartar','${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Descartar</button>
-            <button class="btn danger" onclick="gerenciarNoticia('deletar','${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Deletar</button>
+            <button class="btn secondary" onclick="abrirOriginalPorId('${idSeguro}')">Ver original</button>
+            <button class="btn" onclick="editarNoticia('${idSeguro}')">Editar</button>
+            <button class="btn secondary" onclick="gerarComGemini('${idSeguro}')" ${operacaoEmAndamento ? "disabled" : ""}>✦ Gemini</button>
+            <button class="btn success" onclick="aprovarUma('${idSeguro}')" ${operacaoEmAndamento ? "disabled" : ""}>✓ Aprovar</button>
+            <button class="btn danger" onclick="gerenciarNoticia('descartar','${idSeguro}')" ${operacaoEmAndamento ? "disabled" : ""}>Descartar</button>
+            <button class="btn danger" onclick="gerenciarNoticia('deletar','${idSeguro}')" ${operacaoEmAndamento ? "disabled" : ""}>Deletar</button>
           </div>
         </div>
       </article>
@@ -674,7 +688,14 @@ function renderizarFila() {
   }).join("");
 }
 
-// GEMINI: GERAÇÃO E COMPARAÇÃO
+function abrirOriginalPorId(id) {
+  const noticia = noticiasFila.find(n => n.id === id);
+  if (!noticia) return;
+
+  abrirOriginal(noticia.url_origem);
+}
+
+// GEMINI
 async function gerarComGemini(id) {
   if (operacaoEmAndamento) return;
 
@@ -712,7 +733,6 @@ async function gerarComGemini(id) {
   atualizarBotoesOperacao();
 
   try {
-    // Busca os dados editoriais completos antes de gerar.
     const consulta = await chamarPainel({
       acao: "obter",
       id
@@ -728,12 +748,10 @@ async function gerarComGemini(id) {
       editorial.resumo || origem.resumo_origem || noticiaLista.resumo_origem || "Sem resumo";
 
     document.getElementById("originalConteudo").textContent =
-      editorial.conteudo || "Conteúdo editorial ainda não cadastrado. O registro original de captura contém título e resumo.";
+      editorial.conteudo || "Conteúdo editorial ainda não cadastrado. O registro original contém título e resumo.";
 
-    // Envia o ID da origem, não o ID editorial.
     const resultado = await chamarGemini(id);
 
-    // Aceita o formato de retorno documentado pela função.
     const gemini =
       resultado.noticia_gemini ||
       resultado.gemini ||
@@ -743,12 +761,12 @@ async function gerarComGemini(id) {
     if (!gemini) {
       throw new Error(
         resultado.erro ||
-        "O servidor respondeu, mas não retornou o objeto noticia_gemini. Verifique o formato da resposta da Edge Function."
+        "O servidor não retornou o objeto noticia_gemini."
       );
     }
 
     if (!gemini.titulo || !gemini.resumo || !gemini.conteudo) {
-      throw new Error("A resposta do Gemini veio incompleta. Confira os campos título, resumo e conteúdo.");
+      throw new Error("A resposta do Gemini veio incompleta.");
     }
 
     noticiaGeminiAtual = {
@@ -766,7 +784,7 @@ async function gerarComGemini(id) {
 
     status.className = "notice gemini-status-success";
     status.textContent =
-      "Reescrita concluída e salva em noticias_gemini. O conteúdo original foi preservado. A publicação da versão Gemini ainda não está habilitada.";
+      "Reescrita concluída e salva. O conteúdo original foi preservado. A publicação da versão Gemini ainda não está habilitada.";
 
   } catch (e) {
     status.className = "notice gemini-status-error";
@@ -775,6 +793,7 @@ async function gerarComGemini(id) {
     document.getElementById("geminiTitulo").textContent = "Não foi possível gerar";
     document.getElementById("geminiResumo").textContent = "Verifique o erro acima.";
     document.getElementById("geminiConteudo").textContent = "A reescrita não foi confirmada.";
+
   } finally {
     operacaoEmAndamento = false;
     atualizarBotoesOperacao();
@@ -826,47 +845,29 @@ async function gerenciarNoticia(acao, id) {
   atualizarBotoesOperacao();
 
   mostrarStatus(
-    acao === "descartar"
-      ? "Descartando notícia..."
-      : "Excluindo notícia definitivamente..."
+    acao === "descartar" ? "Descartando notícia..." : "Excluindo notícia definitivamente..."
   );
 
   try {
-    const resultado = await chamarGerenciador({
-      acao,
-      id
-    });
+    const resultado = await chamarGerenciador({ acao, id });
 
     mostrarStatus(
-      resultado.mensagem ||
-        (acao === "descartar"
-          ? "Notícia descartada."
-          : "Notícia deletada."),
+      resultado.mensagem || (acao === "descartar" ? "Notícia descartada." : "Notícia deletada."),
       "success-text"
     );
 
     await carregarFila();
+
   } catch (e) {
     mostrarStatus(
-      "Erro ao " + (acao === "descartar" ? "descartar" : "deletar") +
-      ": " + e.message,
+      "Erro ao " + (acao === "descartar" ? "descartar" : "deletar") + ": " + e.message,
       "error"
     );
+
   } finally {
     operacaoEmAndamento = false;
     atualizarBotoesOperacao();
   }
-}
-
-function abrirOriginalPorId(id) {
-  const noticia = noticiasFila.find(n => n.id === id);
-  if (!noticia) return;
-  abrirOriginal(noticia.url_origem);
-}
-
-function abrirOriginal(url) {
-  if (!url || !/^https:\/\//i.test(url)) return;
-  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 // APROVAÇÃO INDIVIDUAL
@@ -882,22 +883,17 @@ async function aprovarUma(id) {
 
   const titulo = noticia.editorial?.titulo || noticia.titulo_origem || "esta notícia";
 
-  const confirmar = confirm(
+  if (!confirm(
     `Confirma a aprovação e publicação desta notícia no WS NEWS?\n\n${titulo}\n\nEsta ação não envia conteúdo ao Telegram.`
-  );
-
-  if (!confirmar) return;
+  )) return;
 
   operacaoEmAndamento = true;
   atualizarBotoesOperacao();
 
-  mostrarStatus("Aprovando notícia...", "");
+  mostrarStatus("Aprovando notícia...");
 
   try {
-    const resultado = await chamarPainel({
-      acao: "aprovar",
-      id
-    });
+    const resultado = await chamarPainel({ acao: "aprovar", id });
 
     mostrarStatus(
       resultado.mensagem || "Notícia aprovada e publicada.",
@@ -906,8 +902,10 @@ async function aprovarUma(id) {
 
     await carregarFila();
     await carregarPublicadas();
+
   } catch (e) {
     mostrarStatus("Erro ao aprovar: " + e.message, "error");
+
   } finally {
     operacaoEmAndamento = false;
     atualizarBotoesOperacao();
@@ -925,26 +923,22 @@ async function aprovarTodas() {
 
   const quantidade = noticiasFila.length;
 
-  const confirmar = confirm(
+  if (!confirm(
     `ATENÇÃO: você está prestes a aprovar todas as notícias pendentes.\n\n` +
     `${quantidade} notícia(s) estão carregadas nesta tela.\n\n` +
     `O servidor processará todas as notícias pendentes, com limite de 500 por execução.\n\n` +
     `As notícias serão publicadas no site WS NEWS.\n` +
     `Nada será enviado ao Telegram.\n\n` +
     `Deseja continuar?`
-  );
-
-  if (!confirmar) return;
+  )) return;
 
   operacaoEmAndamento = true;
   atualizarBotoesOperacao();
 
-  mostrarStatus("Processando aprovação em lote...", "");
+  mostrarStatus("Processando aprovação em lote...");
 
   try {
-    const resultado = await chamarPainel({
-      acao: "aprovar_todas"
-    });
+    const resultado = await chamarPainel({ acao: "aprovar_todas" });
 
     const aprovadas = Number(resultado.aprovadas || 0);
     const falhas = Number(resultado.falhas || 0);
@@ -952,7 +946,7 @@ async function aprovarTodas() {
 
     if (falhas > 0) {
       mostrarStatus(
-        `Processamento concluído parcialmente: ${aprovadas} aprovada(s), ${falhas} falha(s), de ${encontradas} encontrada(s).`,
+        `Processamento parcial: ${aprovadas} aprovada(s), ${falhas} falha(s), de ${encontradas} encontrada(s).`,
         "error"
       );
 
@@ -969,8 +963,10 @@ async function aprovarTodas() {
 
     await carregarFila();
     await carregarPublicadas();
+
   } catch (e) {
     mostrarStatus("Erro na aprovação em lote: " + e.message, "error");
+
   } finally {
     operacaoEmAndamento = false;
     atualizarBotoesOperacao();
@@ -981,9 +977,7 @@ function atualizarBotoesOperacao() {
   const botaoTodas = document.getElementById("aprovarTodasBtn");
 
   botaoTodas.disabled = operacaoEmAndamento || noticiasFila.length === 0;
-  botaoTodas.textContent = operacaoEmAndamento
-    ? "Processando..."
-    : "✓ Aprovar tudo";
+  botaoTodas.textContent = operacaoEmAndamento ? "Processando..." : "✓ Aprovar tudo";
 
   renderizarFila();
   renderizarPublicadas();
@@ -1002,11 +996,15 @@ async function carregarPublicadas() {
   botao.textContent = "Carregando...";
 
   try {
-    const resultado = await chamarPainel({
-      acao: "listar_publicadas"
-    });
+    const resultado = await chamarPainel({ acao: "listar_publicadas" });
 
-    noticiasPublicadas = resultado.noticias || [];
+    noticiasPublicadas = Array.isArray(resultado.noticias)
+      ? resultado.noticias
+      : [];
+
+    if (Array.isArray(resultado.categorias)) {
+      categoriasFila = resultado.categorias;
+    }
 
     document.getElementById("statPublicadas").textContent =
       noticiasPublicadas.length;
@@ -1015,12 +1013,14 @@ async function carregarPublicadas() {
       noticiasPublicadas.length + " notícia(s) atualmente publicada(s).";
 
     renderizarPublicadas();
+
   } catch (e) {
     noticiasPublicadas = [];
     document.getElementById("statPublicadas").textContent = "—";
     info.textContent = "Erro ao carregar publicações: " + e.message;
     lista.innerHTML =
       '<div class="panel empty">Não foi possível carregar as notícias publicadas.</div>';
+
   } finally {
     botao.disabled = false;
     botao.textContent = "↻ Atualizar";
@@ -1029,18 +1029,16 @@ async function carregarPublicadas() {
 
 function renderizarPublicadas() {
   const lista = document.getElementById("publicadasList");
-  const busca = (
-    document.getElementById("buscaPublicadas").value || ""
-  ).toLowerCase();
+  const busca = texto(document.getElementById("buscaPublicadas").value).toLowerCase();
 
   const filtradas = noticiasPublicadas.filter(n => {
-    const titulo = n.titulo || "";
-    const resumo = n.resumo || "";
-    const autor = n.autor || "";
+    const titulo = texto(n.titulo).toLowerCase();
+    const resumo = texto(n.resumo).toLowerCase();
+    const autor = texto(n.autor).toLowerCase();
 
-    return titulo.toLowerCase().includes(busca) ||
-      resumo.toLowerCase().includes(busca) ||
-      autor.toLowerCase().includes(busca);
+    return titulo.includes(busca) ||
+      resumo.includes(busca) ||
+      autor.includes(busca);
   });
 
   if (!filtradas.length) {
@@ -1053,7 +1051,7 @@ function renderizarPublicadas() {
   lista.innerHTML = filtradas.map(n => {
     const imagemUrl = n.imagem_url || "";
 
-    const imagem = imagemUrl
+    const imagem = validarUrl(imagemUrl)
       ? `<img src="${escapar(imagemUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">`
       : `<div style="height:125px;background:#252c3a;border-radius:9px;display:grid;place-items:center;color:#929db0">Sem imagem</div>`;
 
@@ -1078,6 +1076,9 @@ function renderizarPublicadas() {
       ? `<button class="btn danger" onclick="despublicarNoticia('${escapar(n.id)}')" ${operacaoEmAndamento ? "disabled" : ""}>Despublicar</button>`
       : `<button class="btn danger" disabled title="Não foi encontrada uma origem válida para esta publicação">Despublicar indisponível</button>`;
 
+    // Compatibilidade com retorno que entrega a URL dentro de origem.
+    const urlOriginal = n.url_origem || n.origem?.url_origem || "";
+
     return `
       <article class="news-card">
         <div>${imagem}</div>
@@ -1091,7 +1092,7 @@ function renderizarPublicadas() {
             ${n.autor ? `<span class="badge">${escapar(n.autor)}</span>` : ""}
           </div>
           <div class="actions">
-            ${n.url_origem ? `<button class="btn secondary" onclick="abrirOriginal('${escapar(n.url_origem)}')">Ver original</button>` : ""}
+            ${urlOriginal ? `<button class="btn secondary" onclick="abrirOriginal('${escapar(urlOriginal)}')">Ver original</button>` : ""}
             ${botaoDespublicar}
           </div>
         </div>
@@ -1111,29 +1112,20 @@ async function despublicarNoticia(id) {
     return;
   }
 
-  const confirmar = confirm(
+  if (!confirm(
     `Confirma a despublicação desta notícia?\n\n` +
     `${noticia.titulo || "Sem título"}\n\n` +
     `Ela será retirada do site público e retornará à fila de revisão.\n\n` +
     `O conteúdo editorial e a data original serão preservados.`
-  );
-
-  if (!confirmar) return;
+  )) return;
 
   operacaoEmAndamento = true;
   atualizarBotoesOperacao();
 
-  mostrarStatus(
-    "Despublicando notícia. Aguarde...",
-    "",
-    "publicadasStatus"
-  );
+  mostrarStatus("Despublicando notícia. Aguarde...", "", "publicadasStatus");
 
   try {
-    const resultado = await chamarPainel({
-      acao: "despublicar",
-      id
-    });
+    const resultado = await chamarPainel({ acao: "despublicar", id });
 
     mostrarStatus(
       resultado.mensagem || "Notícia despublicada e devolvida à fila.",
@@ -1143,12 +1135,14 @@ async function despublicarNoticia(id) {
 
     await carregarPublicadas();
     await carregarFila();
+
   } catch (e) {
     mostrarStatus(
       "Erro ao despublicar: " + e.message,
       "error",
       "publicadasStatus"
     );
+
   } finally {
     operacaoEmAndamento = false;
     atualizarBotoesOperacao();
@@ -1184,15 +1178,28 @@ async function editarNoticia(id) {
 
     noticiaEmEdicao = origem;
 
-    document.getElementById("editTitulo").value = editorial.titulo || origem.titulo_origem || "";
-    document.getElementById("editResumo").value = editorial.resumo || origem.resumo_origem || "";
-    document.getElementById("editConteudo").value = editorial.conteudo || "";
-    document.getElementById("editAutor").value = editorial.autor || "";
-    document.getElementById("editImagem").value = editorial.imagem_url || origem.imagem_url_origem || "";
-    document.getElementById("editUrl").value = editorial.url_origem || origem.url_origem || "";
-    document.getElementById("editData").value = converterParaDataInput(
-      editorial.publicada_em_origem || origem.publicada_em_origem
-    );
+    document.getElementById("editTitulo").value =
+      editorial.titulo || origem.titulo_origem || "";
+
+    document.getElementById("editResumo").value =
+      editorial.resumo || origem.resumo_origem || "";
+
+    document.getElementById("editConteudo").value =
+      editorial.conteudo || "";
+
+    document.getElementById("editAutor").value =
+      editorial.autor || "";
+
+    document.getElementById("editImagem").value =
+      editorial.imagem_url || origem.imagem_url_origem || "";
+
+    document.getElementById("editUrl").value =
+      editorial.url_origem || origem.url_origem || "";
+
+    document.getElementById("editData").value =
+      converterParaDataInput(
+        editorial.publicada_em_origem || origem.publicada_em_origem
+      );
 
     preencherCategorias(
       resultado.categorias || categoriasFila,
@@ -1207,24 +1214,11 @@ async function editarNoticia(id) {
 
     status.textContent = "";
     document.getElementById("salvarEdicaoBtn").disabled = false;
+
   } catch (e) {
     status.className = "error";
     status.textContent = "Erro ao abrir notícia: " + e.message;
   }
-}
-
-function converterParaDataInput(valor) {
-  if (!valor) return "";
-
-  const data = new Date(valor);
-
-  if (Number.isNaN(data.getTime())) return "";
-
-  const ano = data.getFullYear();
-  const mes = String(data.getMonth() + 1).padStart(2, "0");
-  const dia = String(data.getDate()).padStart(2, "0");
-
-  return `${ano}-${mes}-${dia}`;
 }
 
 function preencherCategorias(categorias, selecionada) {
@@ -1232,12 +1226,14 @@ function preencherCategorias(categorias, selecionada) {
 
   select.innerHTML = '<option value="">Sem categoria</option>';
 
-  categorias.forEach(categoria => {
+  (Array.isArray(categorias) ? categorias : []).forEach(categoria => {
     const option = document.createElement("option");
     option.value = categoria.id;
     option.textContent = categoria.nome;
 
-    if (categoria.id === selecionada) option.selected = true;
+    if (String(categoria.id) === String(selecionada)) {
+      option.selected = true;
+    }
 
     select.appendChild(option);
   });
@@ -1288,9 +1284,9 @@ async function salvarEdicao(event) {
     return;
   }
 
-  if (dados.url_origem && !/^https:\/\//i.test(dados.url_origem)) {
+  if (dados.url_origem && !validarUrl(dados.url_origem)) {
     status.className = "error";
-    status.textContent = "O link original precisa começar com https://.";
+    status.textContent = "O link original precisa ser HTTPS e válido.";
     return;
   }
 
@@ -1308,9 +1304,11 @@ async function salvarEdicao(event) {
     await carregarFila();
 
     setTimeout(() => fecharEditor(), 900);
+
   } catch (e) {
     status.className = "error";
     status.textContent = "Erro ao salvar: " + e.message;
+
   } finally {
     botao.disabled = false;
     botao.textContent = "Salvar alterações";
