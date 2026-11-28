@@ -1,102 +1,639 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#0f172a">
 <title>WS NEWS | Notícias do Cariri</title>
 <meta name="description" content="Acompanhe as principais notícias do Cariri no WS NEWS.">
+
+<!-- Fontes Google: Plus Jakarta Sans (Títulos) e Inter (Leitura) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg:#f4f6fa;
-  --surface:#fff;
-  --dark:#101827;
-  --text:#202938;
-  --muted:#718096;
-  --blue:#2563eb;
-  --border:#e5eaf1;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --dark: #0f172a;
+  --dark-soft: #1e293b;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --accent: #ef4444;
+  --border: #e2e8f0;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.1);
+  --radius-md: 12px;
+  --radius-lg: 18px;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
-header{background:var(--dark);color:white}
-.top{max-width:1150px;margin:auto;padding:22px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.brand{font-size:25px;font-weight:900;letter-spacing:-1px}
-.brand span{color:#60a5fa}
-.tagline{font-size:12px;color:#aebbd0;margin-top:4px}
-.header-label{font-size:12px;color:#cbd5e1}
-nav{background:#182438;border-top:1px solid #26344a}
-.nav-inner{max-width:1150px;margin:auto;padding:12px 20px;display:flex;gap:22px;overflow-x:auto}
-nav a{color:#dbeafe;text-decoration:none;font-size:13px;white-space:nowrap}
-nav a:hover{color:white}
-.container{max-width:1150px;margin:28px auto;padding:0 20px}
-.page-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}
-h1{font-size:27px;margin:0 0 6px}
-.subtitle{color:var(--muted);font-size:14px}
-.search{width:260px;max-width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:9px;font-size:14px;outline:none}
-.search:focus{border-color:var(--blue)}
-.featured{display:grid;grid-template-columns:1.4fr 1fr;background:white;border-radius:15px;overflow:hidden;border:1px solid var(--border);margin-bottom:32px;min-height:280px}
-.featured-image{width:100%;height:100%;min-height:280px;object-fit:cover;background:#dce5f1}
-.featured-content{padding:30px;display:flex;flex-direction:column;justify-content:center}
-.eyebrow{color:var(--blue);font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px}
-.featured h2{font-size:27px;line-height:1.2;margin:13px 0}
-.featured p{font-size:14px;line-height:1.6;color:#64748b}
-.meta{font-size:12px;color:var(--muted);margin-top:12px}
-.read{display:inline-block;margin-top:18px;background:var(--blue);color:white;padding:11px 17px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:bold;width:max-content}
-.section-title{font-size:19px;margin:0 0 17px}
-.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.news-card{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
-.news-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px #17203312}
-.news-image{width:100%;height:180px;object-fit:cover;background:#e5eaf1}
-.news-body{padding:18px;display:flex;flex-direction:column;flex:1}
-.news-body h3{font-size:17px;line-height:1.35;margin:9px 0}
-.news-body p{font-size:13px;color:#64748b;line-height:1.55;margin:0}
-.news-body a{color:var(--blue);text-decoration:none;font-weight:bold;font-size:13px;margin-top:auto;padding-top:17px}
-.empty,.loading{background:white;padding:35px;text-align:center;border-radius:12px;color:var(--muted);grid-column:1/-1}
-.article{max-width:850px;margin:auto;background:white;padding:35px;border-radius:14px;border:1px solid var(--border)}
-.article h1{font-size:34px;line-height:1.2;margin:12px 0}
-.article-image{width:100%;max-height:450px;object-fit:cover;border-radius:10px;margin:20px 0}
-.article-summary{font-size:18px;line-height:1.6;color:#536174}
-.article-content{font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:25px}
-.article-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
-.action{padding:11px 15px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:bold;background:#eaf1ff;color:#1d4ed8}
-.back{display:inline-block;margin-bottom:20px;color:var(--blue);text-decoration:none;font-size:14px}
-footer{margin-top:55px;background:var(--dark);color:#aebbd0;padding:30px 20px;text-align:center;font-size:12px}
-footer strong{color:white}
-.hidden{display:none!important}
-@media(max-width:800px){
- .featured{grid-template-columns:1fr}
- .featured-image{height:220px;min-height:0}
- .news-grid{grid-template-columns:repeat(2,1fr)}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
-@media(max-width:550px){
- .top{padding:18px}
- .header-label{display:none}
- .container{margin:22px auto;padding:0 14px}
- .page-heading{align-items:stretch;flex-direction:column}
- .search{width:100%}
- .news-grid{grid-template-columns:1fr}
- .featured-content{padding:22px}
- .featured h2{font-size:23px}
- .article{padding:20px}
- .article h1{font-size:26px}
+
+h1, h2, h3, .brand {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Barra de progresso de leitura */
+#reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), #60a5fa);
+  width: 0%;
+  z-index: 1000;
+  transition: width 0.1s ease-out;
+}
+
+/* Topbar e Header */
+.topbar {
+  background: #090d16;
+  color: #94a3b8;
+  font-size: 12px;
+  padding: 7px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-right: 6px;
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+header {
+  background: var(--dark);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+.top {
+  max-width: 1180px;
+  margin: auto;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.brand span {
+  background: var(--primary);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+.tagline {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+/* Barra de Busca */
+.search-wrapper {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+}
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.search {
+  width: 100%;
+  padding: 11px 16px 11px 40px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: all 0.2s;
+}
+.search::placeholder { color: #94a3b8; }
+.search:focus {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+/* Navegação */
+nav {
+  background: rgba(30, 41, 59, 0.95);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.nav-inner {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+}
+nav a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+nav a:hover, nav a.active {
+  color: white;
+  border-bottom-color: #60a5fa;
+}
+
+/* Container Principal */
+.container {
+  max-width: 1180px;
+  width: 100%;
+  margin: 32px auto;
+  padding: 0 20px;
+  flex: 1;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 15px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0 0 4px;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Badges / Eyebrow */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  width: max-content;
+}
+.badge.featured-badge {
+  background: #fef2f2;
+  color: var(--accent);
+}
+
+/* Destaque Principal */
+.featured {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 40px;
+  min-height: 360px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.featured:hover {
+  box-shadow: var(--shadow-lg);
+}
+.featured-img-wrap {
+  overflow: hidden;
+  position: relative;
+  background: #e2e8f0;
+  min-height: 320px;
+}
+.featured-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+  display: block;
+}
+.featured:hover .featured-image {
+  transform: scale(1.03);
+}
+.featured-content {
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.featured h2 {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.5px;
+  margin: 14px 0;
+}
+.featured h2 a {
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.featured h2 a:hover {
+  color: var(--primary);
+}
+.featured p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  background: var(--primary);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  width: max-content;
+  transition: background 0.2s, transform 0.15s;
+}
+.read-btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+/* Seção Grid de Notícias */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+}
+.section-header::before {
+  content: "";
+  width: 4px;
+  height: 22px;
+  background: var(--primary);
+  border-radius: 4px;
+}
+.section-title {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.news-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.news-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+}
+.news-img-wrap {
+  width: 100%;
+  height: 195px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+.news-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+  display: block;
+}
+.news-card:hover .news-image {
+  transform: scale(1.05);
+}
+.news-body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.news-body h3 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 12px 0 10px;
+}
+.news-body h3 a {
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.news-body h3 a:hover {
+  color: var(--primary);
+}
+.news-body p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+.news-footer {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #f1f5f9;
+  margin-top: 18px;
+}
+.news-footer .meta {
+  margin-top: 0;
+}
+.card-link {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.card-link:hover {
+  text-decoration: underline;
+}
+
+/* Estados de Loading e Vazio */
+.empty, .loading {
+  background: var(--surface);
+  padding: 48px 24px;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  grid-column: 1 / -1;
+  font-size: 15px;
+}
+
+/* Página do Artigo */
+.article-container {
+  max-width: 820px;
+  margin: auto;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.back:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.article {
+  background: var(--surface);
+  padding: 44px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.article h1 {
+  font-size: 36px;
+  line-height: 1.2;
+  margin: 16px 0;
+  letter-spacing: -0.7px;
+}
+.article-summary {
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.article-image {
+  width: 100%;
+  max-height: 480px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin: 24px 0;
+  display: block;
+}
+.article-content {
+  font-size: 17px;
+  line-height: 1.85;
+  color: #1e293b;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 28px;
+}
+.article-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.action-whatsapp {
+  background: #16a34a;
+  color: white;
+}
+.action-whatsapp:hover {
+  background: #15803d;
+}
+.action-secondary {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.action-secondary:hover {
+  background: #dbeafe;
+}
+
+/* Footer */
+footer {
+  margin-top: 64px;
+  background: var(--dark);
+  color: #94a3b8;
+  padding: 44px 20px;
+  font-size: 13px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.footer-inner {
+  max-width: 1180px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.footer-brand {
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.hidden { display: none !important; }
+
+/* Responsividade */
+@media (max-width: 900px) {
+  .featured { grid-template-columns: 1fr; }
+  .featured-img-wrap { min-height: 240px; max-height: 300px; }
+  .news-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .topbar { display: none; }
+  .top { flex-direction: column; align-items: stretch; padding: 16px; gap: 14px; }
+  .search-wrapper { width: 100%; }
+  .container { margin: 22px auto; padding: 0 16px; }
+  .news-grid { grid-template-columns: 1fr; }
+  .featured-content { padding: 24px; }
+  .featured h2 { font-size: 22px; }
+  .article { padding: 24px 20px; }
+  .article h1 { font-size: 26px; }
+  .article-summary { font-size: 16px; }
+  .footer-inner { flex-direction: column; text-align: center; }
 }
 </style>
 </head>
 <body>
 
+<div id="reading-progress"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div><span class="live-dot"></span>Cobertura em tempo real • Região do Cariri</div>
+    <div id="data-atual"></div>
+  </div>
+</div>
+
 <header>
   <div class="top">
-    <div>
+    <a href="./" class="brand-link">
       <div class="brand">WS <span>NEWS</span></div>
-      <div class="tagline">Informação e notícias do Cariri</div>
+      <div class="tagline">Informação, jornalismo e atualidade do Cariri</div>
+    </a>
+
+    <div class="search-wrapper">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input id="busca" class="search" type="search" placeholder="Buscar no WS NEWS...">
     </div>
-    <div class="header-label">NOTÍCIAS • INFORMAÇÃO • ATUALIDADE</div>
   </div>
   <nav>
     <div class="nav-inner">
-      <a href="./">Início</a>
+      <a href="./" class="active">Início</a>
       <a href="#ultimas">Últimas notícias</a>
     </div>
   </nav>
@@ -106,32 +643,37 @@ footer strong{color:white}
   <section id="home">
     <div class="page-heading">
       <div>
-        <h1>Últimas notícias</h1>
-        <div class="subtitle">Acompanhe o que acontece no Cariri.</div>
+        <h1>Destaques do Cariri</h1>
+        <div class="subtitle">Acompanhe os principais acontecimentos da região com credibilidade.</div>
       </div>
-      <input id="busca" class="search" type="search" placeholder="Pesquisar notícias...">
     </div>
 
     <div id="destaque"></div>
 
     <section id="ultimas">
-      <h2 class="section-title">Mais recentes</h2>
+      <div class="section-header">
+        <h2 class="section-title">Mais recentes</h2>
+      </div>
       <div id="lista" class="news-grid">
         <div class="loading">Carregando notícias...</div>
       </div>
     </section>
   </section>
 
-  <section id="paginaNoticia" class="hidden">
-    <a class="back" href="./">← Voltar para notícias</a>
+  <section id="paginaNoticia" class="article-container hidden">
+    <a class="back" href="./">← Voltar para a página inicial</a>
     <div id="artigo"></div>
   </section>
 </main>
 
 <footer>
-  <strong>WS NEWS</strong><br><br>
-  Notícias e informação do Cariri.<br>
-  © <span id="ano"></span> WS NEWS. Todos os direitos reservados.
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">WS NEWS</div>
+      <div>Notícias e informação do Cariri com agilidade e compromisso.</div>
+    </div>
+    <div>© <span id="ano"></span> WS NEWS. Todos os direitos reservados.</div>
+  </div>
 </footer>
 
 <script>
@@ -159,12 +701,18 @@ function dataFormatada(valor) {
   const data = new Date(valor);
   if (Number.isNaN(data.getTime())) return "";
   return data.toLocaleDateString("pt-BR", {
-    day:"2-digit", month:"long", year:"numeric"
+    day:"2-digit", month:"short", year:"numeric"
   });
 }
 
 function dataNoticia(n) {
   return n.publicada_em || n.created_at;
+}
+
+function tempoLeitura(texto) {
+  const palavras = String(texto || "").trim().split(/\s+/).length;
+  const minutos = Math.max(1, Math.ceil(palavras / 200));
+  return `${minutos} min de leitura`;
 }
 
 function imagemValida(url) {
@@ -177,10 +725,11 @@ function imagemValida(url) {
   }
 }
 
-function imagemHTML(url, classe) {
+function imagemHTML(url, classe, wrapClasse) {
   const src = imagemValida(url);
-  if (!src) return `<div class="${classe}"></div>`;
-  return `<img class="${classe}" src="${escapar(src)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
+  if (!src) return wrapClasse ? `<div class="${wrapClasse}"></div>` : "";
+  const img = `<img class="${classe}" src="${escapar(src)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
+  return wrapClasse ? `<div class="${wrapClasse}">${img}</div>` : img;
 }
 
 function resumoCurto(texto, limite=150) {
@@ -194,15 +743,20 @@ function renderizarDestaque(n) {
     return;
   }
 
+  const linkNoticia = `?noticia=${encodeURIComponent(n.id)}`;
+
   $("destaque").innerHTML = `
     <article class="featured">
-      ${imagemHTML(n.imagem_url, "featured-image")}
+      ${imagemHTML(n.imagem_url, "featured-image", "featured-img-wrap")}
       <div class="featured-content">
-        <div class="eyebrow">Destaque</div>
-        <h2>${escapar(n.titulo)}</h2>
+        <span class="badge featured-badge">Destaque</span>
+        <h2><a href="${linkNoticia}">${escapar(n.titulo)}</a></h2>
         <p>${escapar(resumoCurto(n.resumo, 220))}</p>
-        <div class="meta">${escapar(dataFormatada(dataNoticia(n)))} ${n.autor ? " • " + escapar(n.autor) : ""}</div>
-        <a class="read" href="?noticia=${encodeURIComponent(n.id)}">Ler notícia</a>
+        <div class="meta">
+          <span>${escapar(dataFormatada(dataNoticia(n)))}</span>
+          ${n.autor ? `<span>•</span><span>Por ${escapar(n.autor)}</span>` : ""}
+        </div>
+        <a class="read-btn" href="${linkNoticia}">Ler matéria completa →</a>
       </div>
     </article>
   `;
@@ -210,22 +764,27 @@ function renderizarDestaque(n) {
 
 function renderizarLista(items) {
   if (!items.length) {
-    $("lista").innerHTML = `<div class="empty">Nenhuma notícia encontrada.</div>`;
+    $("lista").innerHTML = `<div class="empty">Nenhuma notícia encontrada para a sua busca.</div>`;
     return;
   }
 
-  $("lista").innerHTML = items.map(n => `
-    <article class="news-card">
-      ${imagemHTML(n.imagem_url, "news-image")}
-      <div class="news-body">
-        <div class="eyebrow">Notícia</div>
-        <h3>${escapar(n.titulo)}</h3>
-        <p>${escapar(resumoCurto(n.resumo, 145))}</p>
-        <div class="meta">${escapar(dataFormatada(dataNoticia(n)))}</div>
-        <a href="?noticia=${encodeURIComponent(n.id)}">Continuar lendo →</a>
-      </div>
-    </article>
-  `).join("");
+  $("lista").innerHTML = items.map(n => {
+    const linkNoticia = `?noticia=${encodeURIComponent(n.id)}`;
+    return `
+      <article class="news-card">
+        ${imagemHTML(n.imagem_url, "news-image", "news-img-wrap")}
+        <div class="news-body">
+          <span class="badge">Cariri</span>
+          <h3><a href="${linkNoticia}">${escapar(n.titulo)}</a></h3>
+          <p>${escapar(resumoCurto(n.resumo, 140))}</p>
+          <div class="news-footer">
+            <div class="meta">${escapar(dataFormatada(dataNoticia(n)))}</div>
+            <a class="card-link" href="${linkNoticia}">Ler mais →</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 async function carregarNoticias() {
@@ -251,6 +810,11 @@ async function carregarNoticias() {
 }
 
 function pesquisar() {
+  if ($("home").classList.contains("hidden")) {
+    window.location.href = "./";
+    return;
+  }
+
   const termo = $("busca").value.trim().toLocaleLowerCase("pt-BR");
 
   const filtradas = noticias.filter(n =>
@@ -266,6 +830,14 @@ function pesquisar() {
 
   $("destaque").innerHTML = "";
   renderizarLista(filtradas);
+}
+
+function copiarLink(btn) {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const original = btn.textContent;
+    btn.textContent = "✓ Link copiado!";
+    setTimeout(() => { btn.textContent = original; }, 2200);
+  });
 }
 
 async function abrirNoticia(id) {
@@ -285,32 +857,50 @@ async function abrirNoticia(id) {
     return;
   }
 
+  document.title = `${data.titulo} | WS NEWS`;
+
   const link = window.location.href;
   const textoCompartilhar = encodeURIComponent(data.titulo + " - " + link);
   const whatsapp = "https://wa.me/?text=" + textoCompartilhar;
   const origem = imagemValida(data.url_origem);
+  const textoCompleto = data.conteudo || data.resumo;
 
   $("artigo").innerHTML = `
     <article class="article">
-      <div class="eyebrow">WS NEWS • NOTÍCIAS</div>
+      <span class="badge">WS NEWS • CARIRI</span>
       <h1>${escapar(data.titulo)}</h1>
+      <div class="article-summary">${escapar(data.resumo)}</div>
       <div class="meta">
-        ${escapar(dataFormatada(dataNoticia(data)))}
-        ${data.autor ? " • Por " + escapar(data.autor) : ""}
+        <span>Publicado em ${escapar(dataFormatada(dataNoticia(data)))}</span>
+        ${data.autor ? `<span>•</span><span>Por <strong>${escapar(data.autor)}</strong></span>` : ""}
+        <span>•</span>
+        <span>${tempoLeitura(textoCompleto)}</span>
       </div>
       ${imagemHTML(data.imagem_url, "article-image")}
-      <div class="article-summary">${escapar(data.resumo)}</div>
-      <div class="article-content">${escapar(data.conteudo || data.resumo)}</div>
+      <div class="article-content">${escapar(textoCompleto)}</div>
       <div class="article-actions">
-        <a class="action" href="${escapar(whatsapp)}" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
-        ${origem ? `<a class="action" href="${escapar(origem)}" target="_blank" rel="noopener">Fonte original</a>` : ""}
+        <a class="action action-whatsapp" href="${escapar(whatsapp)}" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+        <button class="action action-secondary" onclick="copiarLink(this)">Copiar link</button>
+        ${origem ? `<a class="action action-secondary" href="${escapar(origem)}" target="_blank" rel="noopener">Fonte original ↗</a>` : ""}
       </div>
     </article>
   `;
+
+  window.addEventListener("scroll", () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    $("reading-progress").style.width = `${Math.min(100, Math.max(0, progress))}%`;
+  });
 }
 
 function iniciar() {
-  $("ano").textContent = new Date().getFullYear();
+  const agora = new Date();
+  $("ano").textContent = agora.getFullYear();
+  $("data-atual").textContent = agora.toLocaleDateString("pt-BR", {
+    weekday: "long", day: "2-digit", month: "long", year: "numeric"
+  });
+
   $("busca").addEventListener("input", pesquisar);
 
   const params = new URLSearchParams(window.location.search);
