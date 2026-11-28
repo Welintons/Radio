@@ -45,7 +45,10 @@ input,textarea,select{
 }
 input:focus,textarea:focus,select:focus{border-color:var(--blue)}
 textarea{resize:vertical;min-height:110px}
-label{font-size:13px;color:var(--muted);display:block;margin-top:16px}
+label{
+  font-size:13px;color:var(--muted);
+  display:block;margin-top:16px
+}
 .btn{
   border:0;border-radius:10px;padding:11px 15px;
   background:var(--blue);color:white;font-weight:700;
@@ -122,6 +125,7 @@ h2{font-size:18px;margin:0 0 16px}
   font-size:11px;background:#30394a;color:#cbd5e5;
 }
 .badge.warning{background:#59451e;color:#ffda83}
+.badge.edited{background:#203e5e;color:#a9ccff}
 .empty{
   padding:40px 15px;text-align:center;color:var(--muted);
 }
@@ -133,6 +137,50 @@ h2{font-size:18px;margin:0 0 16px}
   font-size:13px;line-height:1.5;margin-bottom:18px;
 }
 .mobile-nav{display:none}
+
+/* EDITOR */
+.modal-overlay{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(0,0,0,.78);
+  display:none;align-items:flex-start;justify-content:center;
+  padding:25px 14px;overflow-y:auto;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  width:100%;max-width:850px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;padding:22px;
+  margin:auto;
+}
+.modal-header{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:15px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:15px;margin-bottom:15px;
+}
+.modal-header h2{margin:0}
+.close-btn{
+  border:1px solid var(--border);
+  background:var(--panel2);color:white;
+  border-radius:9px;padding:8px 12px;
+}
+.editor-info{
+  background:#202737;border:1px solid var(--border);
+  border-radius:10px;padding:12px;
+  font-size:12px;color:var(--muted);
+  line-height:1.5;margin-bottom:15px;
+}
+.editor-footer{
+  display:flex;justify-content:flex-end;
+  gap:10px;flex-wrap:wrap;margin-top:20px;
+}
+#editStatus{
+  font-size:13px;margin-top:12px;
+  color:var(--muted);min-height:18px;
+}
+#editStatus.error{color:#ff8585}
+#editStatus.success-text{color:#20c997}
 @media(max-width:800px){
   .sidebar{display:none}
   .main{padding:20px 14px 90px}
@@ -158,6 +206,9 @@ h2{font-size:18px;margin:0 0 16px}
   .form-grid .wide{grid-column:auto}
   .stat{padding:14px}
   .stat strong{font-size:24px}
+  .modal{padding:16px}
+  .modal-overlay{padding:10px}
+  .editor-footer .btn{flex:1}
 }
 </style>
 </head>
@@ -289,9 +340,8 @@ h2{font-size:18px;margin:0 0 16px}
         <p class="subtitle">Crie matérias próprias para o WS NEWS.</p>
 
         <div class="notice">
-          Este editor já está preparado visualmente. A gravação no banco,
-          o envio ao Telegram e a publicação serão conectados na próxima
-          etapa, por meio de uma operação protegida no servidor.
+          O cadastro de notícias próprias ainda não está conectado ao banco.
+          Esta área permanece preservada.
         </div>
 
         <div class="panel">
@@ -372,7 +422,7 @@ h2{font-size:18px;margin:0 0 16px}
         <h1>Rascunhos</h1>
         <p class="subtitle">Matérias salvas para revisão posterior.</p>
         <div class="panel empty">
-          A integração dos rascunhos será habilitada na próxima etapa.
+          A integração dos rascunhos será habilitada posteriormente.
         </div>
       </section>
 
@@ -381,7 +431,7 @@ h2{font-size:18px;margin:0 0 16px}
         <h1>Publicadas</h1>
         <p class="subtitle">Histórico de notícias publicadas.</p>
         <div class="panel empty">
-          O histórico será conectado ao banco na próxima etapa.
+          O histórico será conectado ao banco posteriormente.
         </div>
       </section>
 
@@ -405,6 +455,96 @@ h2{font-size:18px;margin:0 0 16px}
       <span>▣</span>Publicadas
     </button>
   </nav>
+
+  <!-- EDITOR DE NOTÍCIA -->
+  <div class="modal-overlay" id="editorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Editar notícia</h2>
+          <div class="muted" style="font-size:12px;margin-top:5px">
+            Revisão editorial · Não publica automaticamente
+          </div>
+        </div>
+        <button class="close-btn" onclick="fecharEditor()">✕</button>
+      </div>
+
+      <div class="editor-info" id="editorOrigemInfo">
+        Carregando dados da notícia...
+      </div>
+
+      <form id="formEdicao" onsubmit="salvarEdicao(event)">
+        <input type="hidden" id="editId">
+
+        <div class="form-grid">
+
+          <div class="wide">
+            <label>Título *</label>
+            <input id="editTitulo" required maxlength="180"
+              placeholder="Título da notícia">
+          </div>
+
+          <div class="wide">
+            <label>Resumo *</label>
+            <textarea id="editResumo" required maxlength="1000"
+              placeholder="Resumo da notícia"></textarea>
+          </div>
+
+          <div class="wide">
+            <label>Conteúdo completo</label>
+            <textarea id="editConteudo"
+              style="min-height:240px"
+              placeholder="Conteúdo completo da matéria"></textarea>
+          </div>
+
+          <div>
+            <label>Categoria</label>
+            <select id="editCategoria">
+              <option value="">Sem categoria</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Autor / crédito</label>
+            <input id="editAutor" maxlength="180"
+              placeholder="Nome do autor ou fonte">
+          </div>
+
+          <div class="wide">
+            <label>Imagem de capa</label>
+            <input id="editImagem" type="url"
+              placeholder="https://...">
+          </div>
+
+          <div>
+            <label>Data da notícia</label>
+            <input id="editData" type="date">
+          </div>
+
+          <div>
+            <label>Link original</label>
+            <input id="editUrl" type="url"
+              placeholder="https://...">
+          </div>
+
+        </div>
+
+        <div id="editStatus"></div>
+
+        <div class="editor-footer">
+          <button type="button" class="btn secondary"
+            onclick="fecharEditor()">
+            Cancelar
+          </button>
+
+          <button type="submit" class="btn success" id="salvarEdicaoBtn">
+            Salvar alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </section>
 
 <script>
@@ -414,6 +554,8 @@ const PAINEL_ENDPOINT = SUPABASE_URL + "/functions/v1/painel_admin";
 
 let chavePainel = "";
 let noticiasFila = [];
+let categoriasFila = [];
+let noticiaEmEdicao = null;
 
 async function chamarPainel(dados) {
   const resposta = await fetch(PAINEL_ENDPOINT, {
@@ -428,13 +570,18 @@ async function chamarPainel(dados) {
 
   const resultado = await resposta.json().catch(() => ({}));
 
-  if (!resposta.ok || !resultado.success) {
-    throw new Error(resultado.erro || "Falha na comunicação com o servidor.");
+  if (!resposta.ok || resultado.success === false || resultado.sucesso === false) {
+    throw new Error(
+      resultado.erro ||
+      resultado.mensagem ||
+      "Falha na comunicação com o servidor."
+    );
   }
 
   return resultado;
 }
 
+// LOGIN
 async function entrar() {
   const campo = document.getElementById("panelKey");
   const erro = document.getElementById("loginError");
@@ -469,8 +616,13 @@ async function entrar() {
 }
 
 function sair() {
+  fecharEditor();
+
   chavePainel = "";
   noticiasFila = [];
+  categoriasFila = [];
+  noticiaEmEdicao = null;
+
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
   document.getElementById("panelKey").value = "";
@@ -481,9 +633,12 @@ document.getElementById("panelKey").addEventListener("keydown", e => {
   if (e.key === "Enter") entrar();
 });
 
+// NAVEGAÇÃO
 function abrirAba(nome) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll("[data-page]").forEach(b => b.classList.remove("active"));
+
+  document.querySelectorAll("[data-page]")
+    .forEach(b => b.classList.remove("active"));
 
   const pagina = document.getElementById("page-" + nome);
   if (pagina) pagina.classList.add("active");
@@ -494,6 +649,7 @@ function abrirAba(nome) {
   if (nome === "fila") carregarFila();
 }
 
+// FILA
 async function carregarFila() {
   const info = document.getElementById("filaInfo");
   const lista = document.getElementById("newsList");
@@ -503,11 +659,15 @@ async function carregarFila() {
 
   try {
     const resultado = await chamarPainel({ acao: "listar" });
+
     noticiasFila = resultado.noticias || [];
+    categoriasFila = resultado.categorias || [];
 
-    info.textContent = noticiasFila.length + " notícia(s) aguardando decisão.";
+    info.textContent =
+      noticiasFila.length + " notícia(s) aguardando decisão.";
 
-    document.getElementById("statFila").textContent = noticiasFila.length;
+    document.getElementById("statFila").textContent =
+      noticiasFila.length;
 
     renderizarFila();
   } catch (e) {
@@ -527,29 +687,50 @@ function escapar(valor) {
 
 function formatarData(valor) {
   if (!valor) return "Data não informada";
+
   const d = new Date(valor);
-  return isNaN(d) ? "Data não informada" :
-    d.toLocaleString("pt-BR");
+
+  return isNaN(d.getTime())
+    ? "Data não informada"
+    : d.toLocaleString("pt-BR");
 }
 
 function renderizarFila() {
   const lista = document.getElementById("newsList");
-  const busca = (document.getElementById("buscaFila").value || "").toLowerCase();
+  const busca = (
+    document.getElementById("buscaFila").value || ""
+  ).toLowerCase();
 
-  const filtradas = noticiasFila.filter(n =>
-    (n.titulo_origem || "").toLowerCase().includes(busca) ||
-    (n.resumo_origem || "").toLowerCase().includes(busca)
-  );
+  const filtradas = noticiasFila.filter(n => {
+    const titulo = n.editorial?.titulo || n.titulo_origem || "";
+    const resumo = n.editorial?.resumo || n.resumo_origem || "";
+
+    return titulo.toLowerCase().includes(busca) ||
+      resumo.toLowerCase().includes(busca);
+  });
 
   if (!filtradas.length) {
-    lista.innerHTML = '<div class="panel empty">Nenhuma notícia encontrada.</div>';
+    lista.innerHTML =
+      '<div class="panel empty">Nenhuma notícia encontrada.</div>';
     return;
   }
 
   lista.innerHTML = filtradas.map(n => {
-    const imagem = n.imagem_url_origem
-      ? `<img src="${escapar(n.imagem_url_origem)}" alt="" loading="lazy" onerror="this.style.display='none'">`
-      : `<div style="height:125px;background:#252c3a;border-radius:9px;display:grid;place-items:center;color:#929db0">Sem imagem</div>`;
+    const editorial = n.editorial || {};
+
+    const titulo = editorial.titulo || n.titulo_origem || "Sem título";
+    const resumo = editorial.resumo || n.resumo_origem || "Sem resumo disponível";
+    const imagemUrl = editorial.imagem_url || n.imagem_url_origem || "";
+
+    const imagem = imagemUrl
+      ? `<img src="${escapar(imagemUrl)}" alt="" loading="lazy"
+          onerror="this.style.display='none'">`
+      : `<div style="height:125px;background:#252c3a;border-radius:9px;
+          display:grid;place-items:center;color:#929db0">Sem imagem</div>`;
+
+    const indicadorEdicao = editorial.id
+      ? '<span class="badge edited">Edição salva</span>'
+      : '<span class="badge warning">Aguardando revisão</span>';
 
     return `
       <article class="news-card">
@@ -558,24 +739,35 @@ function renderizarFila() {
           <div class="meta">
             BLOG DO GESSO · ${escapar(formatarData(n.publicada_em_origem))}
           </div>
-          <h3>${escapar(n.titulo_origem || "Sem título")}</h3>
-          <p>${escapar(n.resumo_origem || "Sem resumo disponível")}</p>
-          <span class="badge warning">Aguardando revisão</span>
+
+          <h3>${escapar(titulo)}</h3>
+          <p>${escapar(resumo)}</p>
+
+          ${indicadorEdicao}
+
           <div class="actions">
             <button class="btn secondary"
-              onclick="abrirOriginal('${escapar(n.url_origem)}')">
+              onclick="abrirOriginalPorId('${escapar(n.id)}')">
               Ver original
             </button>
-            <button class="btn secondary" disabled title="Será conectado à próxima etapa">
+
+            <button class="btn"
+              onclick="editarNoticia('${escapar(n.id)}')">
               Editar
             </button>
-            <button class="btn" disabled title="Será conectado à próxima etapa">
+
+            <button class="btn secondary" disabled
+              title="Ainda não conectado">
               Gemini
             </button>
-            <button class="btn success" disabled title="Será conectado à próxima etapa">
+
+            <button class="btn success" disabled
+              title="Ainda não conectado">
               Aprovar
             </button>
-            <button class="btn danger" disabled title="Será conectado à próxima etapa">
+
+            <button class="btn danger" disabled
+              title="Ainda não conectado">
               Descartar
             </button>
           </div>
@@ -585,11 +777,214 @@ function renderizarFila() {
   }).join("");
 }
 
+function abrirOriginalPorId(id) {
+  const noticia = noticiasFila.find(n => n.id === id);
+  if (!noticia) return;
+
+  abrirOriginal(noticia.url_origem);
+}
+
 function abrirOriginal(url) {
-  if (!url || !url.startsWith("https://")) return;
+  if (!url || !/^https:\/\//i.test(url)) return;
+
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
+// EDITOR
+async function editarNoticia(id) {
+  const noticia = noticiasFila.find(n => n.id === id);
+
+  if (!noticia) {
+    alert("Notícia não encontrada na fila.");
+    return;
+  }
+
+  noticiaEmEdicao = noticia;
+
+  const modal = document.getElementById("editorModal");
+  const status = document.getElementById("editStatus");
+
+  modal.classList.add("open");
+  status.className = "";
+  status.textContent = "Carregando dados da notícia...";
+
+  document.getElementById("formEdicao").reset();
+  document.getElementById("editId").value = id;
+  document.getElementById("salvarEdicaoBtn").disabled = true;
+
+  try {
+    const resultado = await chamarPainel({
+      acao: "obter",
+      id
+    });
+
+    const origem = resultado.noticia || {};
+    const editorial = origem.editorial || {};
+
+    noticiaEmEdicao = origem;
+
+    document.getElementById("editTitulo").value =
+      editorial.titulo || origem.titulo_origem || "";
+
+    document.getElementById("editResumo").value =
+      editorial.resumo || origem.resumo_origem || "";
+
+    document.getElementById("editConteudo").value =
+      editorial.conteudo || "";
+
+    document.getElementById("editAutor").value =
+      editorial.autor || "";
+
+    document.getElementById("editImagem").value =
+      editorial.imagem_url || origem.imagem_url_origem || "";
+
+    document.getElementById("editUrl").value =
+      editorial.url_origem || origem.url_origem || "";
+
+    document.getElementById("editData").value =
+      converterParaDataInput(
+        editorial.publicada_em_origem || origem.publicada_em_origem
+      );
+
+    preencherCategorias(
+      resultado.categorias || categoriasFila,
+      editorial.categoria_id || ""
+    );
+
+    document.getElementById("editorOrigemInfo").innerHTML =
+      `<strong>Origem:</strong> Blog do Gesso<br>
+       <strong>Capturada em:</strong> ${escapar(formatarData(origem.capturada_em))}<br>
+       <strong>Status:</strong> ${escapar(origem.status || "Não informado")}<br>
+       <strong>Dados originais:</strong> preservados na tabela de origem.`;
+
+    status.textContent = "";
+    document.getElementById("salvarEdicaoBtn").disabled = false;
+
+  } catch (e) {
+    status.className = "error";
+    status.textContent = "Erro ao abrir notícia: " + e.message;
+  }
+}
+
+function converterParaDataInput(valor) {
+  if (!valor) return "";
+
+  const data = new Date(valor);
+
+  if (Number.isNaN(data.getTime())) {
+    return "";
+  }
+
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+
+  return `${ano}-${mes}-${dia}`;
+}
+
+function preencherCategorias(categorias, selecionada) {
+  const select = document.getElementById("editCategoria");
+
+  select.innerHTML = '<option value="">Sem categoria</option>';
+
+  categorias.forEach(categoria => {
+    const option = document.createElement("option");
+    option.value = categoria.id;
+    option.textContent = categoria.nome;
+
+    if (categoria.id === selecionada) {
+      option.selected = true;
+    }
+
+    select.appendChild(option);
+  });
+}
+
+function fecharEditor() {
+  document.getElementById("editorModal").classList.remove("open");
+  document.getElementById("formEdicao").reset();
+
+  noticiaEmEdicao = null;
+
+  document.getElementById("editStatus").textContent = "";
+  document.getElementById("salvarEdicaoBtn").disabled = false;
+}
+
+document.getElementById("editorModal").addEventListener("click", e => {
+  if (e.target.id === "editorModal") {
+    fecharEditor();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    fecharEditor();
+  }
+});
+
+// SALVAR EDIÇÃO
+async function salvarEdicao(event) {
+  event.preventDefault();
+
+  const botao = document.getElementById("salvarEdicaoBtn");
+  const status = document.getElementById("editStatus");
+
+  const dados = {
+    acao: "salvar_edicao",
+    id: document.getElementById("editId").value,
+    titulo: document.getElementById("editTitulo").value.trim(),
+    resumo: document.getElementById("editResumo").value.trim(),
+    conteudo: document.getElementById("editConteudo").value.trim(),
+    categoria_id: document.getElementById("editCategoria").value || null,
+    autor: document.getElementById("editAutor").value.trim(),
+    imagem_url: document.getElementById("editImagem").value.trim(),
+    url_origem: document.getElementById("editUrl").value.trim(),
+    publicada_em_origem: document.getElementById("editData").value || null
+  };
+
+  if (!dados.titulo || !dados.resumo) {
+    status.className = "error";
+    status.textContent = "Preencha título e resumo.";
+    return;
+  }
+
+  if (
+    dados.url_origem &&
+    !/^https:\/\//i.test(dados.url_origem)
+  ) {
+    status.className = "error";
+    status.textContent = "O link original precisa começar com https://.";
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "Salvando...";
+  status.className = "";
+  status.textContent = "Gravando alterações...";
+
+  try {
+    const resultado = await chamarPainel(dados);
+
+    status.className = "success-text";
+    status.textContent =
+      resultado.mensagem || "Edição salva com sucesso.";
+
+    await carregarFila();
+
+    setTimeout(() => {
+      fecharEditor();
+    }, 900);
+
+  } catch (e) {
+    status.className = "error";
+    status.textContent = "Erro ao salvar: " + e.message;
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Salvar alterações";
+  }
+}
+
+// MINHAS NOTÍCIAS — AINDA NÃO CONECTADO
 function prepararNoticia(event) {
   event.preventDefault();
 
@@ -604,9 +999,9 @@ function prepararNoticia(event) {
   };
 
   document.getElementById("editorStatus").textContent =
-    "Conteúdo preenchido. A gravação segura no Supabase será ativada na próxima etapa.";
+    "Formulário preenchido. O cadastro de notícias próprias ainda não foi conectado.";
 
-  console.log("Notícia preparada para integração:", noticia);
+  console.log("Notícia própria preparada:", noticia);
 }
 </script>
 
