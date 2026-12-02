@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import MenuScene from '../scenes/MenuScene.js';
 import GameScene from '../scenes/GameScene.js';
 
 export const gameConfig = {
@@ -11,7 +12,7 @@ export const gameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
-  scene: [GameScene],
+  scene: [MenuScene, GameScene],
   render: {
     antialias: true,
     pixelArt: false
