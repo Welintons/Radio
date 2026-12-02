@@ -8,11 +8,15 @@ export const gameConfig = {
   backgroundColor: '#101713',
   width: 960,
   height: 600,
+
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH
+    mode: Phaser.Scale.ENVELOP,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    fullscreenTarget: 'game'
   },
+
   scene: [MenuScene, GameScene],
+
   render: {
     antialias: true,
     pixelArt: false
