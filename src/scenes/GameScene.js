@@ -4,534 +4,867 @@ export default class GameScene extends Phaser.Scene {
   constructor() {
     super('GameScene');
 
-    this.gridSize = 30;
-    this.tileWidth = 96;
-    this.tileHeight = 48;
-    this.originX = 1500;
-    this.originY = 100;
+    this.mapW = 30;
+    this.mapH = 24;
+    this.tileW = 64;
+    this.tileH = 32;
+    this.originX = 1000;
+    this.originY = 80;
 
-    this.playerPosition = { x: 15, y: 15 };
-    this.playerSpeed = 3.5;
+    this.playerPosition = { x: 15, y: 12 };
+    this.speed = 4.2;
+    this.health = 100;
+    this.supplies = 0;
+    this.kills = 0;
+    this.attackCooldown = 0;
+    this.damageCooldown = 0;
+    this.gameOver = false;
     this.touch = {};
+    this.facing = { x: 1, y: 0 };
   }
 
   create() {
+    this.enemies = [];
+    this.pickups = [];
+    this.obstacles = [];
+    this.keys = this.input.keyboard.addKeys(
+      'W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,ENTER'
+    );
+
     this.createWorld();
     this.createPlayer();
-    this.createKeyboard();
-    this.createTouchControls();
-    this.createInterface();
-    this.createAtmosphere();
+    this.createEnemies();
+    this.createPickups();
+    this.createExtraction();
+    this.createHUD();
+    this.createControls();
+    this.createAudio();
 
-    this.cameras.main.setBounds(0, 0, 3000, 1600);
-    this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
-    this.cameras.main.setZoom(0.85);
+    this.cameras.main.setBounds(0, 0, 2100, 1150);
+    this.cameras.main.startFollow(
+      this.player, true, 0.08, 0.08
+    );
+    this.cameras.main.setZoom(0.95);
+
+    this.input.on('pointerdown', () => this.unlockAudio());
+
+    this.events.once('shutdown', () => {
+      if (this.audioContext) {
+        this.audioContext.close().catch(() => {});
+      }
+    });
+
+    this.showMessage('ENCONTRE 5 SUPRIMENTOS E ALCANCE A EXTRAÇÃO');
   }
 
-  random(x, y, salt = 0) {
-    const n = Math.sin(x * 127.1 + y * 311.7 + salt * 74.7) * 43758.5453;
+  random(x, y, seed = 0) {
+    const n = Math.sin(
+      x * 127.1 + y * 311.7 + seed * 74.7
+    ) * 43758.5453;
+
     return n - Math.floor(n);
   }
 
-  isoPosition(x, y) {
+  iso(x, y) {
     return {
-      x: this.originX + (x - y) * 48,
-      y: this.originY + (x + y) * 24
+      x: this.originX + (x - y) * 32,
+      y: this.originY + (x + y) * 16
     };
   }
 
-  isRoad(x, y) {
-    return Math.abs(y - 15 - Math.sin(x * 0.22) * 1.5) < 1.6;
-  }
-
   createWorld() {
-    for (let y = 0; y < this.gridSize; y++) {
-      for (let x = 0; x < this.gridSize; x++) {
-        const pos = this.isoPosition(x, y);
+    for (let y = 0; y < this.mapH; y++) {
+      for (let x = 0; x < this.mapW; x++) {
+        const p = this.iso(x, y);
         const r = this.random(x, y);
 
-        const road = this.isRoad(x, y);
+        const road = Math.abs(
+          y - 12 - Math.sin(x * 0.22) * 1.5
+        ) < 1.7;
 
-        let color;
-
-        if (road) {
-          color = r > 0.5 ? 0x393b36 : 0x30332f;
-        } else if (r > 0.82) {
-          color = 0x536047;
-        } else if (r > 0.52) {
-          color = 0x46583e;
-        } else {
-          color = 0x394b37;
-        }
+        const color = road
+          ? (r > 0.5 ? 0x393b35 : 0x30342f)
+          : (r > 0.8 ? 0x536047 :
+             r > 0.48 ? 0x46583e : 0x394b37);
 
         const tile = this.add.polygon(
-          pos.x,
-          pos.y,
-          [0, -24, 48, 0, 0, 24, -48, 0],
+          p.x, p.y,
+          [0, -16, 32, 0, 0, 16, -32, 0],
           color
         );
 
-        tile.setStrokeStyle(1, 0x29372c, 0.55);
-        tile.setDepth(pos.y);
+        tile.setStrokeStyle(1, 0x29372c, 0.45);
+        tile.setDepth(p.y);
 
-        if (road && r > 0.25) {
-          this.createRoadDetail(pos, r);
-        } else if (r > 0.68) {
-          this.createGrassDetail(pos, r);
+        if (road && r > 0.55) {
+          const crack = this.add.graphics();
+          crack.lineStyle(2, 0x171b18, 0.65);
+          crack.beginPath();
+          crack.moveTo(p.x - 10, p.y - 5);
+          crack.lineTo(p.x - 3, p.y + 2);
+          crack.lineTo(p.x + 7, p.y + 7);
+          crack.strokePath();
+          crack.setDepth(p.y + 1);
+        } else if (!road && r > 0.68) {
+          this.createGrass(p, r);
         }
 
-        if (!road) {
-          if (r > 0.91) {
-            this.createTree(pos, r);
-          } else if (r < 0.055) {
-            this.createRock(pos, r);
-          } else if (r > 0.83) {
-            this.createBush(pos, r);
-          }
-        }
-
-        if (r > 0.955 && !road) {
-          this.createDebris(pos, r);
+        if (!road && r > 0.93) {
+          this.createTree(p, r);
+        } else if (!road && r < 0.035) {
+          this.createRock(p);
         }
       }
     }
 
     this.createBuildings();
-    this.createVehicles();
-    this.createCamp();
-    this.createFence();
+    this.createWrecks();
   }
 
-  createRoadDetail(pos, r) {
-    const crack = this.add.graphics();
-
-    crack.lineStyle(2, 0x171b18, 0.65);
-    crack.beginPath();
-    crack.moveTo(pos.x - 14, pos.y - 7);
-    crack.lineTo(pos.x - 5, pos.y - 2);
-    crack.lineTo(pos.x - 10, pos.y + 7);
-    crack.lineTo(pos.x + 9, pos.y + 11);
-    crack.strokePath();
-
-    crack.setDepth(pos.y + 2);
-
-    if (r > 0.78) {
-      this.add.ellipse(
-        pos.x + 12, pos.y + 4,
-        19, 8, 0x202e2a, 0.65
-      ).setDepth(pos.y + 3);
-    }
-  }
-
-  createGrassDetail(pos, r) {
+  createGrass(p, r) {
     const g = this.add.graphics();
 
-    g.lineStyle(2, 0x829064, 0.65);
+    g.lineStyle(2, 0x829064, 0.6);
     g.beginPath();
-
-    g.moveTo(pos.x, pos.y);
-    g.lineTo(pos.x - 5, pos.y - 13);
-
-    g.moveTo(pos.x, pos.y);
-    g.lineTo(pos.x + 4, pos.y - 10);
-
-    g.moveTo(pos.x, pos.y);
-    g.lineTo(pos.x + 9, pos.y - 8);
-
+    g.moveTo(p.x, p.y);
+    g.lineTo(p.x - 5, p.y - 10);
+    g.moveTo(p.x, p.y);
+    g.lineTo(p.x + 5, p.y - 9);
+    g.moveTo(p.x, p.y);
+    g.lineTo(p.x + 10, p.y - 6);
     g.strokePath();
-    g.setDepth(pos.y + 3);
+
+    g.setDepth(p.y + 2);
   }
 
-  createTree(pos, variation) {
-    const s = 0.75 + variation * 0.65;
-    const tree = this.add.container(pos.x, pos.y);
+  createTree(p, r) {
+    const s = 0.8 + r * 0.5;
+    const tree = this.add.container(p.x, p.y);
 
     tree.add([
-      this.add.ellipse(0, 0, 55 * s, 21 * s, 0x10150f, 0.42),
-      this.add.rectangle(0, -27 * s, 13 * s, 42 * s, 0x493627),
-      this.add.rectangle(-5 * s, -27 * s, 4 * s, 37 * s, 0x765238),
-      this.add.circle(0, -57 * s, 28 * s, 0x203b29),
-      this.add.circle(-17 * s, -49 * s, 19 * s, 0x304d30),
-      this.add.circle(17 * s, -51 * s, 20 * s, 0x385b36),
-      this.add.circle(-4 * s, -70 * s, 17 * s, 0x476342),
-      this.add.circle(10 * s, -60 * s, 12 * s, 0x526b43)
+      this.add.ellipse(0, 0, 48*s, 18*s, 0x10150f, 0.4),
+      this.add.rectangle(0, -24*s, 10*s, 36*s, 0x493627),
+      this.add.circle(0, -50*s, 24*s, 0x203b29),
+      this.add.circle(-15*s, -45*s, 16*s, 0x304d30),
+      this.add.circle(15*s, -47*s, 17*s, 0x385b36),
+      this.add.circle(-3*s, -64*s, 14*s, 0x526b43)
     ]);
 
-    tree.setDepth(pos.y + 20);
+    tree.setDepth(p.y + 25);
   }
 
-  createBush(pos, r) {
-    const bush = this.add.container(pos.x, pos.y);
-
-    bush.add([
-      this.add.ellipse(0, 0, 43, 17, 0x11170f, 0.35),
-      this.add.circle(-10, -8, 12, 0x263e29),
-      this.add.circle(5, -12, 14, 0x355132),
-      this.add.circle(17, -6, 10, 0x405b35)
-    ]);
-
-    bush.setDepth(pos.y + 5);
-  }
-
-  createRock(pos, r) {
-    const rock = this.add.container(pos.x, pos.y);
+  createRock(p) {
+    const rock = this.add.container(p.x, p.y);
 
     rock.add([
-      this.add.ellipse(0, 0, 35, 13, 0x10140f, 0.3),
-      this.add.ellipse(-3, -8, 25, 17, 0x69685e),
-      this.add.ellipse(-7, -12, 11, 7, 0x929083, 0.55),
-      this.add.ellipse(9, -5, 10, 8, 0x464b42)
+      this.add.ellipse(0, 0, 35, 13, 0x10140f, 0.35),
+      this.add.ellipse(-3, -8, 24, 16, 0x69685e),
+      this.add.ellipse(-7, -12, 10, 6, 0x929083, 0.5),
+      this.add.ellipse(9, -5, 9, 7, 0x464b42)
     ]);
 
-    rock.setDepth(pos.y + 4);
-  }
-
-  createDebris(pos, r) {
-    const debris = this.add.container(pos.x, pos.y);
-
-    debris.add([
-      this.add.rectangle(-8, -5, 16, 7, 0x858071).setRotation(0.4),
-      this.add.rectangle(8, -7, 11, 6, 0x655e50).setRotation(-0.6),
-      this.add.circle(1, -3, 4, 0x373c35)
-    ]);
-
-    debris.setDepth(pos.y + 5);
+    rock.setDepth(p.y + 4);
   }
 
   createBuildings() {
-    this.createBuilding(7, 8, 0.95);
-    this.createBuilding(23, 8, 1.15);
-    this.createBuilding(6, 23, 0.85);
-    this.createBuilding(24, 23, 1.0);
+    this.building(6, 7, 1);
+    this.building(24, 7, 1.15);
+    this.building(6, 20, 0.9);
+    this.building(24, 21, 0.95);
   }
 
-  createBuilding(x, y, scale) {
-    const pos = this.isoPosition(x, y);
-    const building = this.add.container(pos.x, pos.y);
-
-    const w = 78 * scale;
+  building(x, y, scale) {
+    const p = this.iso(x, y);
+    const w = 80 * scale;
     const h = 65 * scale;
+    const b = this.add.container(p.x, p.y);
 
-    building.add([
-      this.add.ellipse(0, 0, w + 30, 30, 0x000000, 0.35),
-      this.add.rectangle(0, -h / 2, w, h, 0x66675f),
-      this.add.rectangle(-w / 2 + 5, -h / 2, 10, h, 0x858174),
-      this.add.rectangle(w / 2 - 5, -h / 2, 10, h, 0x454c46),
-      this.add.rectangle(0, -h - 2, w + 8, 12, 0x484d47),
-      this.add.rectangle(-10, -h / 2, 19, 24, 0x202924),
-      this.add.rectangle(22, -h / 2, 17, 24, 0x252a25),
-      this.add.rectangle(-w / 2 + 17, -13, 15, 23, 0x252b27),
-      this.add.rectangle(w / 2 - 16, -13, 15, 23, 0x252b27),
-      this.add.rectangle(0, -4, 14, 8, 0xaaa18b)
+    b.add([
+      this.add.ellipse(0, 0, w+30, 26, 0x000000, 0.35),
+      this.add.rectangle(0, -h/2, w, h, 0x65675f),
+      this.add.rectangle(-w/2+5, -h/2, 10, h, 0x858174),
+      this.add.rectangle(w/2-5, -h/2, 10, h, 0x414941),
+      this.add.rectangle(0, -h-2, w+8, 12, 0x454d45),
+      this.add.rectangle(-12, -h/2, 18, 24, 0x202924),
+      this.add.rectangle(20, -h/2, 18, 24, 0x252a25),
+      this.add.rectangle(0, -8, 14, 23, 0x292d28)
     ]);
 
-    building.setDepth(pos.y + 30);
+    b.setDepth(p.y + 30);
   }
 
-  createVehicles() {
-    this.createCar(18, 11);
-    this.createCar(9, 19);
+  createWrecks() {
+    this.wreck(18, 10);
+    this.wreck(9, 18);
   }
 
-  createCar(x, y) {
-    const pos = this.isoPosition(x, y);
-    const car = this.add.container(pos.x, pos.y);
+  wreck(x, y) {
+    const p = this.iso(x, y);
+    const car = this.add.container(p.x, p.y);
 
     car.add([
-      this.add.ellipse(0, 0, 82, 30, 0x000000, 0.4),
-      this.add.rectangle(0, -13, 64, 27, 0x444941),
-      this.add.rectangle(0, -29, 39, 21, 0x667067),
-      this.add.rectangle(0, -29, 30, 14, 0x25312d),
-      this.add.rectangle(-12, -13, 8, 24, 0x343a34),
-      this.add.rectangle(12, -13, 8, 24, 0x343a34),
-      this.add.circle(-24, -1, 7, 0x171a18),
-      this.add.circle(24, -1, 7, 0x171a18),
-      this.add.rectangle(-26, -17, 5, 5, 0x9b4e37)
+      this.add.ellipse(0, 0, 78, 26, 0x000000, 0.4),
+      this.add.rectangle(0, -12, 62, 24, 0x414940),
+      this.add.rectangle(0, -27, 38, 18, 0x5d675d),
+      this.add.rectangle(0, -27, 29, 12, 0x25312d),
+      this.add.circle(-23, -1, 7, 0x171a18),
+      this.add.circle(23, -1, 7, 0x171a18),
+      this.add.rectangle(-25, -15, 5, 5, 0x9b4e37)
     ]);
 
-    car.setDepth(pos.y + 15);
-  }
-
-  createCamp() {
-    const pos = this.isoPosition(14, 18);
-    const camp = this.add.container(pos.x, pos.y);
-
-    camp.add([
-      this.add.ellipse(0, 0, 72, 32, 0x000000, 0.4),
-      this.add.triangle(
-        -12, -20, 0, -35, -28, 10, 28, 10, 0x9a8058
-      ),
-      this.add.triangle(
-        12, -20, 0, -35, -28, 10, 28, 10, 0x65533a
-      ),
-      this.add.circle(0, -5, 10, 0x9c4d25),
-      this.add.circle(0, -5, 5, 0xf2a14d),
-      this.add.circle(0, -5, 2, 0xffd88a)
-    ]);
-
-    camp.setDepth(pos.y + 20);
-  }
-
-  createFence() {
-    for (let i = 0; i < 8; i++) {
-      const pos = this.isoPosition(3 + i, 22);
-
-      const post = this.add.rectangle(
-        pos.x, pos.y - 17, 7, 34, 0x544632
-      );
-
-      post.setDepth(pos.y + 5);
-
-      if (i < 7) {
-        const next = this.isoPosition(4 + i, 22);
-
-        const rail = this.add.line(
-          (pos.x + next.x) / 2,
-          (pos.y + next.y) / 2 - 20,
-          pos.x - ((pos.x + next.x) / 2),
-          0,
-          next.x - ((pos.x + next.x) / 2),
-          0,
-          0x725d3d
-        );
-
-        rail.setLineWidth(3);
-        rail.setDepth(pos.y + 4);
-      }
-    }
+    car.setDepth(p.y + 12);
   }
 
   createPlayer() {
     this.player = this.add.container(0, 0);
 
     const shadow = this.add.ellipse(
-      0, 0, 34, 15, 0x000000, 0.5
+      0, 0, 35, 15, 0x000000, 0.48
     );
 
     const backpack = this.add.rectangle(
-      -12, -26, 14, 23, 0x66503a
+      -12, -27, 13, 23, 0x66503a
     );
 
+    const legs = this.add.container(0, -8, [
+      this.add.rectangle(-6, 0, 8, 17, 0x343a31),
+      this.add.rectangle(6, 0, 8, 17, 0x343a31)
+    ]);
+
     const body = this.add.ellipse(
-      0, -25, 24, 31, 0x455a40
+      0, -27, 24, 32, 0x455a40
     );
 
     const vest = this.add.rectangle(
-      3, -25, 12, 23, 0x62624b
+      3, -27, 12, 23, 0x77704d
     );
 
     const head = this.add.circle(
-      0, -46, 9, 0xb98c6b
+      0, -49, 9, 0xb98c6b
     );
 
     const hair = this.add.arc(
-      0, -49, 9, 180, 360, false, 0x27251f
-    );
-
-    const leg1 = this.add.rectangle(
-      -6, -7, 8, 17, 0x343a31
-    );
-
-    const leg2 = this.add.rectangle(
-      6, -7, 8, 17, 0x343a31
+      0, -51, 9, 180, 360, false, 0x27251f
     );
 
     const weapon = this.add.rectangle(
-      15, -27, 4, 25, 0x302e28
+      16, -28, 4, 26, 0x302e28
     );
 
     this.player.add([
-      shadow, backpack, leg1, leg2,
-      body, vest, head, hair, weapon
+      shadow, backpack, legs, body, vest, head, hair, weapon
     ]);
 
+    this.playerParts = { legs, body, weapon };
     this.updatePlayerPosition();
   }
 
-  createKeyboard() {
-    this.keys = this.input.keyboard.addKeys(
-      'W,A,S,D,UP,DOWN,LEFT,RIGHT'
-    );
-  }
-
-  createTouchControls() {
-    const buttons = [
-      { label: '▲', key: 'up', x: 0, y: -58 },
-      { label: '▼', key: 'down', x: 0, y: 58 },
-      { label: '◀', key: 'left', x: -58, y: 0 },
-      { label: '▶', key: 'right', x: 58, y: 0 }
+  createEnemies() {
+    const positions = [
+      [3,4], [27,4], [4,17], [27,17],
+      [11,4], [20,20], [2,12], [28,12],
+      [14,3], [17,22], [8,22], [22,3]
     ];
 
-    buttons.forEach(button => {
-      const control = this.add.text(
-        100 + button.x,
-        460 + button.y,
-        button.label,
-        {
-          fontSize: '27px',
-          color: '#ffffff',
-          backgroundColor: '#1b2925dd',
-          padding: { x: 13, y: 9 }
-        }
-      );
+    positions.forEach(([x,y], i) => {
+      const p = this.iso(x,y);
+      const enemy = this.add.container(p.x,p.y);
 
-      control.setOrigin(0.5);
-      control.setScrollFactor(0);
-      control.setDepth(10001);
-      control.setInteractive();
+      enemy.add([
+        this.add.ellipse(0,0,34,14,0x000000,0.45),
+        this.add.rectangle(-5,-12,9,17,0x343c30),
+        this.add.rectangle(6,-12,9,17,0x343c30),
+        this.add.ellipse(0,-28,24,31,0x526044),
+        this.add.circle(0,-49,10,0x829078),
+        this.add.circle(-4,-51,2,0xb5bd87),
+        this.add.circle(4,-51,2,0xb5bd87),
+        this.add.arc(0,-43,5,0,180,false,0x251e1b)
+      ]);
 
-      control.on('pointerdown', () => {
-        this.touch[button.key] = true;
+      enemy.setDepth(p.y + 40);
+
+      this.enemies.push({
+        object: enemy,
+        x, y,
+        alive: true,
+        speed: 0.75 + (i % 4) * 0.1,
+        wobble: i * 1.7
       });
-
-      control.on('pointerup', () => {
-        this.touch[button.key] = false;
-      });
-
-      control.on('pointerout', () => {
-        this.touch[button.key] = false;
-      });
-    });
-
-    this.input.on('pointerup', () => {
-      this.touch = {};
     });
   }
 
-  createInterface() {
-    const panel = this.add.rectangle(
-      110, 62, 190, 105, 0x111a17, 0.75
-    );
+  createPickups() {
+    const positions = [
+      [11,8], [21,13], [5,14], [17,19], [25,10]
+    ];
 
-    panel.setStrokeStyle(1, 0x61715b, 0.6);
-    panel.setScrollFactor(0);
-    panel.setDepth(9999);
+    positions.forEach(([x,y], i) => {
+      const p = this.iso(x,y);
+      const item = this.add.container(p.x,p.y);
 
-    this.add.text(30, 20, 'ZERO', {
-      fontSize: '27px',
-      fontStyle: 'bold',
-      color: '#e4e8dc'
-    }).setScrollFactor(0).setDepth(10000);
+      item.add([
+        this.add.ellipse(0,0,30,12,0x000000,0.35),
+        this.add.rectangle(0,-12,20,22,0x9a7546),
+        this.add.rectangle(0,-24,20,5,0xc0a26a),
+        this.add.rectangle(0,-12,4,15,0x5c4930)
+      ]);
 
-    this.add.text(31, 51, 'AFTER THE SILENCE', {
-      fontSize: '10px',
-      color: '#a9b8a5'
-    }).setScrollFactor(0).setDepth(10000);
+      item.setDepth(p.y + 10);
 
-    this.add.text(31, 76, 'SAÚDE', {
-      fontSize: '10px',
-      color: '#d5d8c9'
-    }).setScrollFactor(0).setDepth(10000);
+      this.tweens.add({
+        targets: item,
+        y: item.y - 5,
+        duration: 800 + i * 70,
+        yoyo: true,
+        repeat: -1
+      });
 
-    this.add.rectangle(
-      104, 91, 130, 8, 0x30332d
-    ).setScrollFactor(0).setDepth(10000);
-
-    this.add.rectangle(
-      104, 91, 126, 5, 0x8c4439
-    ).setScrollFactor(0).setDepth(10001);
-
-    this.add.text(31, 110, 'SOBREVIVENTE 01', {
-      fontSize: '9px',
-      color: '#aab4a4'
-    }).setScrollFactor(0).setDepth(10000);
-
-    this.add.text(480, 576, 'EXPLORE  •  SOBREVIVA  •  RESISTA', {
-      fontSize: '11px',
-      color: '#c5cbbd',
-      backgroundColor: '#111a17cc',
-      padding: { x: 12, y: 7 }
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(10000);
+      this.pickups.push({
+        object: item,
+        x, y,
+        collected: false
+      });
+    });
   }
 
-  createAtmosphere() {
-    // Névoa ambiente
-    const fog = [];
+  createExtraction() {
+    this.extractionPosition = { x: 27, y: 20 };
+    const p = this.iso(27,20);
 
-    for (let i = 0; i < 12; i++) {
-      const cloud = this.add.ellipse(
-        Phaser.Math.Between(100, 2900),
-        Phaser.Math.Between(100, 1450),
-        Phaser.Math.Between(180, 350),
-        Phaser.Math.Between(35, 85),
-        0xc3cabb,
-        0.045
-      );
+    const zone = this.add.container(p.x,p.y);
 
-      cloud.setDepth(8000);
-      fog.push(cloud);
-    }
+    zone.add([
+      this.add.ellipse(0,0,100,48,0x193b2c,0.65),
+      this.add.ellipse(0,-2,74,33,0x58a66d,0.45),
+      this.add.circle(0,-13,9,0x9ce2a5,0.85)
+    ]);
+
+    zone.setDepth(p.y + 5);
 
     this.tweens.add({
-      targets: fog,
-      x: '+=100',
-      alpha: 0.015,
-      duration: 9000,
-      repeat: -1,
+      targets: zone,
+      alpha: 0.55,
+      duration: 750,
       yoyo: true,
-      stagger: 350
+      repeat: -1
     });
 
-    // Vinheta
-    this.add.rectangle(
-      480, 300, 960, 600, 0x07100b, 0.12
-    ).setScrollFactor(0).setDepth(9998);
+    this.add.text(
+      p.x, p.y - 48, 'EXTRAÇÃO',
+      {
+        fontSize: '12px',
+        color: '#a6edb1',
+        backgroundColor: '#102017cc',
+        padding: { x: 7, y: 4 }
+      }
+    ).setOrigin(0.5).setDepth(p.y + 10);
+  }
+
+  createHUD() {
+    this.hud = this.add.container(0,0).setScrollFactor(0);
+    this.hud.setDepth(10000);
+
+    const panel = this.add.rectangle(
+      125, 64, 220, 112, 0x101a15, 0.86
+    );
+
+    panel.setStrokeStyle(1,0x73826d,0.7);
+
+    this.hud.add(panel);
+
+    this.hud.add(this.add.text(
+      28, 20, 'ZERO',
+      { fontSize:'26px', fontStyle:'bold', color:'#e5e9dc' }
+    ));
+
+    this.hud.add(this.add.text(
+      30, 50, 'SOBREVIVENTE 01',
+      { fontSize:'10px', color:'#a9b7a5' }
+    ));
+
+    this.hud.add(this.add.text(
+      30, 75, 'VIDA',
+      { fontSize:'10px', color:'#e4e4d5' }
+    ));
+
+    this.healthBack = this.add.rectangle(
+      112, 96, 150, 9, 0x303a31
+    );
+
+    this.healthBar = this.add.rectangle(
+      37, 96, 148, 6, 0x9e4c3e
+    ).setOrigin(0,0.5);
+
+    this.hud.add([this.healthBack,this.healthBar]);
+
+    this.supplyText = this.add.text(
+      30, 115, 'SUPRIMENTOS: 0 / 5',
+      { fontSize:'11px', color:'#d9dfcf' }
+    );
+
+    this.hud.add(this.supplyText);
+
+    this.statusText = this.add.text(
+      480, 25, '',
+      {
+        fontSize:'13px',
+        color:'#e4e9d8',
+        backgroundColor:'#111a15cc',
+        padding:{x:12,y:8}
+      }
+    ).setOrigin(0.5);
+
+    this.statusText.setScrollFactor(0);
+    this.statusText.setDepth(10001);
+
+    this.add.text(
+      480, 570, 'WASD / SETAS  •  ATAQUE: ESPAÇO', 
+      {
+        fontSize:'11px',
+        color:'#c3cbbd',
+        backgroundColor:'#111a15dd',
+        padding:{x:12,y:6}
+      }
+    ).setOrigin(0.5).setScrollFactor(0).setDepth(10001);
+  }
+
+  createControls() {
+    const buttons = [
+      { key:'up', label:'▲', x:110, y:395 },
+      { key:'down', label:'▼', x:110, y:515 },
+      { key:'left', label:'◀', x:50, y:455 },
+      { key:'right', label:'▶', x:170, y:455 }
+    ];
+
+    buttons.forEach(b => {
+      const btn = this.add.text(b.x, b.y, b.label, {
+        fontSize:'28px',
+        color:'#ffffff',
+        backgroundColor:'#18271fee',
+        padding:{x:14,y:10}
+      }).setOrigin(0.5);
+
+      btn.setScrollFactor(0).setDepth(10002);
+      btn.setInteractive();
+
+      btn.on('pointerdown', (pointer) => {
+        if (pointer.event) pointer.event.preventDefault();
+        this.touch[b.key] = true;
+        btn.setBackgroundColor('#2c4638ee');
+        this.unlockAudio();
+      });
+
+      btn.on('pointerup', () => {
+        this.touch[b.key] = false;
+        btn.setBackgroundColor('#18271fee');
+      });
+
+      btn.on('pointerout', () => {
+        this.touch[b.key] = false;
+        btn.setBackgroundColor('#18271fee');
+      });
+    });
+
+    const attack = this.add.text(
+      850, 465, 'ATACAR',
+      {
+        fontSize:'16px',
+        fontStyle:'bold',
+        color:'#ffffff',
+        backgroundColor:'#733d32ee',
+        padding:{x:20,y:20}
+      }
+    ).setOrigin(0.5);
+
+    attack.setScrollFactor(0).setDepth(10002);
+    attack.setInteractive();
+
+    attack.on('pointerdown', (pointer) => {
+      if (pointer.event) pointer.event.preventDefault();
+      attack.setBackgroundColor('#944e41ee');
+      this.unlockAudio();
+      this.attack();
+    });
+
+    attack.on('pointerup', () => {
+      attack.setBackgroundColor('#733d32ee');
+    });
+
+    attack.on('pointerout', () => {
+      attack.setBackgroundColor('#733d32ee');
+    });
+  }
+
+  createAudio() {
+    this.audioContext = null;
+    this.audioUnlocked = false;
+    this.lastAmbient = 0;
+  }
+
+  unlockAudio() {
+    if (this.audioUnlocked) return;
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      if (!this.audioContext) {
+        this.audioContext = new AudioCtx();
+      }
+      if (this.audioContext.state === 'suspended') {
+        this.audioContext.resume();
+      }
+      this.audioUnlocked = true;
+      this.playTone(180, 0.12, 'sine', 0.035);
+    } catch (e) {
+      console.warn('Áudio indisponível:', e);
+    }
+  }
+
+  playTone(freq, duration, type='sine', volume=0.04) {
+    if (!this.audioContext) return;
+
+    try {
+      const ctx = this.audioContext;
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+      gain.gain.setValueAtTime(volume, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001, ctx.currentTime + duration
+      );
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  showMessage(message) {
+    this.statusText.setText(message);
+    this.tweens.killTweensOf(this.statusText);
+    this.statusText.setAlpha(1);
+
+    this.tweens.add({
+      targets: this.statusText,
+      alpha: 0.25,
+      delay: 2600,
+      duration: 700,
+      yoyo: false
+    });
   }
 
   updatePlayerPosition() {
-    const pos = this.isoPosition(
+    const p = this.iso(
       this.playerPosition.x,
       this.playerPosition.y
     );
 
-    this.player.setPosition(pos.x, pos.y);
-    this.player.setDepth(pos.y + 40);
+    this.player.setPosition(p.x, p.y);
+    this.player.setDepth(p.y + 45);
+  }
+
+  movePlayer(dx, dy, dt) {
+    if (dx === 0 && dy === 0) {
+      this.playerParts.legs.setRotation(0);
+      return;
+    }
+
+    const length = Math.hypot(dx, dy);
+    const ndx = dx / length;
+    const ndy = dy / length;
+
+    this.facing = { x: ndx, y: ndy };
+
+    const nx = Phaser.Math.Clamp(
+      this.playerPosition.x + ndx * this.speed * dt,
+      0.5, this.mapW - 0.5
+    );
+
+    const ny = Phaser.Math.Clamp(
+      this.playerPosition.y + ndy * this.speed * dt,
+      0.5, this.mapH - 0.5
+    );
+
+    this.playerPosition.x = nx;
+    this.playerPosition.y = ny;
+
+    this.playerParts.legs.setRotation(
+      Math.sin(this.time.now * 0.018) * 0.15
+    );
+
+    this.updatePlayerPosition();
+  }
+
+  attack() {
+    if (this.gameOver || this.attackCooldown > 0) return;
+
+    this.attackCooldown = 400;
+
+    this.playTone(95, 0.13, 'sawtooth', 0.07);
+
+    const slash = this.add.circle(
+      this.player.x + this.facing.x * 38,
+      this.player.y - 23 + this.facing.y * 25,
+      29, 0xd9d5a3, 0.35
+    );
+
+    slash.setDepth(this.player.depth + 2);
+
+    this.tweens.add({
+      targets: slash,
+      alpha: 0,
+      scale: 1.8,
+      duration: 160,
+      onComplete: () => slash.destroy()
+    });
+
+    let hit = false;
+
+    this.enemies.forEach(enemy => {
+      if (!enemy.alive) return;
+
+      const dx = enemy.x - this.playerPosition.x;
+      const dy = enemy.y - this.playerPosition.y;
+      const distance = Math.hypot(dx, dy);
+
+      const facingDot =
+        dx * this.facing.x + dy * this.facing.y;
+
+      if (distance < 2.8 && facingDot > -0.3) {
+        enemy.alive = false;
+        enemy.object.destroy();
+        this.kills++;
+        hit = true;
+      }
+    });
+
+    if (hit) {
+      this.playTone(65, 0.2, 'triangle', 0.08);
+      this.showMessage('INFECTADO ELIMINADO');
+    }
+  }
+
+  updateEnemies(dt) {
+    this.enemies.forEach(enemy => {
+      if (!enemy.alive) return;
+
+      const dx = this.playerPosition.x - enemy.x;
+      const dy = this.playerPosition.y - enemy.y;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance > 0.01) {
+        enemy.x += dx / distance * enemy.speed * dt;
+        enemy.y += dy / distance * enemy.speed * dt;
+      }
+
+      const p = this.iso(enemy.x, enemy.y);
+
+      enemy.object.setPosition(p.x, p.y);
+      enemy.object.setDepth(p.y + 40);
+
+      enemy.object.rotation =
+        Math.sin(this.time.now * 0.004 + enemy.wobble) * 0.035;
+
+      if (distance < 0.9 && this.damageCooldown <= 0) {
+        this.health = Math.max(0, this.health - 12);
+        this.damageCooldown = 900;
+
+        this.playTone(55, 0.22, 'sawtooth', 0.08);
+        this.cameras.main.shake(150, 0.01);
+        this.updateHUD();
+
+        const flash = this.add.rectangle(480, 300, 960, 600, 0x9e4c3e, 0.25).setScrollFactor(0).setDepth(15000);
+        this.tweens.add({
+          targets: flash,
+          alpha: 0,
+          duration: 200,
+          onComplete: () => flash.destroy()
+        });
+
+        if (this.health <= 0) {
+          this.endGame(false);
+        }
+      }
+    });
+  }
+
+  collectItems() {
+    this.pickups.forEach(item => {
+      if (item.collected) return;
+
+      const distance = Math.hypot(
+        item.x - this.playerPosition.x,
+        item.y - this.playerPosition.y
+      );
+
+      if (distance < 1.25) {
+        item.collected = true;
+        item.object.destroy();
+        this.supplies++;
+
+        this.playTone(620, 0.16, 'sine', 0.055);
+        this.updateHUD();
+        this.showMessage('SUPRIMENTO COLETADO');
+
+        if (this.supplies === 5) {
+          this.showMessage('TODOS OS SUPRIMENTOS! VÁ À EXTRAÇÃO!');
+        }
+      }
+    });
+  }
+
+  updateHUD() {
+    this.healthBar.width = 148 * Math.max(0, this.health) / 100;
+    this.supplyText.setText(
+      `SUPRIMENTOS: ${this.supplies} / 5`
+    );
+  }
+
+  checkExtraction() {
+    if (this.supplies < 5) return;
+
+    const d = Math.hypot(
+      this.playerPosition.x - this.extractionPosition.x,
+      this.playerPosition.y - this.extractionPosition.y
+    );
+
+    if (d < 1.7) {
+      this.endGame(true);
+    }
+  }
+
+  endGame(won) {
+    if (this.gameOver) return;
+
+    this.gameOver = true;
+    this.touch = {};
+
+    const shade = this.add.rectangle(
+      480, 300, 960, 600, 0x080d0a, 0.88
+    );
+
+    shade.setScrollFactor(0).setDepth(20000);
+
+    const title = this.add.text(
+      480, 210,
+      won ? 'SOBREVIVENTE' : 'FIM DA LINHA',
+      {
+        fontSize: '46px',
+        fontStyle: 'bold',
+        color: won ? '#c6e2ae' : '#d78b78'
+      }
+    ).setOrigin(0.5).setScrollFactor(0).setDepth(20001);
+
+    const details = this.add.text(
+      480, 290,
+      won
+        ? 'Você conseguiu escapar.\nA humanidade ainda tem uma chance.'
+        : 'Você foi dominado pelos infectados.\nA cidade ficou em silêncio novamente.',
+      {
+        fontSize: '18px',
+        color: '#d9dfd1',
+        align: 'center',
+        lineSpacing: 10
+      }
+    ).setOrigin(0.5).setScrollFactor(0).setDepth(20001);
+
+    const stats = this.add.text(
+      480, 380,
+      `SUPRIMENTOS: ${this.supplies}/5     ELIMINAÇÕES: ${this.kills}`,
+      {
+        fontSize: '14px',
+        color: '#b7c1b0'
+      }
+    ).setOrigin(0.5).setScrollFactor(0).setDepth(20001);
+
+    const restart = this.add.text(
+      480, 460, 'JOGAR NOVAMENTE',
+      {
+        fontSize: '17px',
+        color: '#ffffff',
+        backgroundColor: '#536c4c',
+        padding: { x: 25, y: 15 }
+      }
+    ).setOrigin(0.5).setScrollFactor(0).setDepth(20002);
+
+    restart.setInteractive({ useHandCursor: true });
+    restart.on('pointerdown', () => {
+      this.scene.restart();
+    });
+
+    const menu = this.add.text(
+      480, 525, 'MENU PRINCIPAL',
+      {
+        fontSize: '14px',
+        color: '#d0d8ca'
+      }
+    ).setOrigin(0.5).setScrollFactor(0).setDepth(20002);
+
+    menu.setInteractive({ useHandCursor: true });
+    menu.on('pointerdown', () => {
+      this.scene.start('MenuScene');
+    });
+
+    this.playTone(won ? 520 : 75, 0.7, 'sine', 0.06);
   }
 
   update(time, delta) {
+    if (this.gameOver) return;
+
     const dt = Math.min(delta / 1000, 0.05);
 
-    let dx = 0;
-    let dy = 0;
+    this.attackCooldown = Math.max(
+      0, this.attackCooldown - delta
+    );
 
-    if (this.keys.W.isDown || this.keys.UP.isDown || this.touch.up) {
-      dx--;
-      dy--;
+    this.damageCooldown = Math.max(
+      0, this.damageCooldown - delta
+    );
+
+    let inputX = 0;
+    let inputY = 0;
+
+    const up = this.keys.W.isDown || this.keys.UP.isDown || this.touch.up;
+    const down = this.keys.S.isDown || this.keys.DOWN.isDown || this.touch.down;
+    const left = this.keys.A.isDown || this.keys.LEFT.isDown || this.touch.left;
+    const right = this.keys.D.isDown || this.keys.RIGHT.isDown || this.touch.right;
+
+    if (up) inputY -= 1;
+    if (down) inputY += 1;
+    if (left) inputX -= 1;
+    if (right) inputX += 1;
+
+    let moveX = 0;
+    let moveY = 0;
+
+    if (inputX !== 0 || inputY !== 0) {
+      moveX = inputX * 0.7071 + inputY * 0.7071;
+      moveY = -inputX * 0.7071 + inputY * 0.7071;
     }
 
-    if (this.keys.S.isDown || this.keys.DOWN.isDown || this.touch.down) {
-      dx++;
-      dy++;
+    this.movePlayer(moveX, moveY, dt);
+
+    if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) {
+      this.unlockAudio();
+      this.attack();
     }
 
-    if (this.keys.A.isDown || this.keys.LEFT.isDown || this.touch.left) {
-      dx--;
-      dy++;
-    }
+    this.updateEnemies(dt);
+    this.collectItems();
+    this.checkExtraction();
 
-    if (this.keys.D.isDown || this.keys.RIGHT.isDown || this.touch.right) {
-      dx++;
-      dy--;
-    }
-
-    if (dx !== 0 || dy !== 0) {
-      const length = Math.hypot(dx, dy);
-
-      dx /= length;
-      dy /= length;
-
-      this.playerPosition.x += dx * this.playerSpeed * dt;
-      this.playerPosition.y += dy * this.playerSpeed * dt;
-
-      this.playerPosition.x = Phaser.Math.Clamp(
-        this.playerPosition.x, 0, this.gridSize - 1
-      );
-
-      this.playerPosition.y = Phaser.Math.Clamp(
-        this.playerPosition.y, 0, this.gridSize - 1
-      );
-
-      this.updatePlayerPosition();
+    if (this.audioContext && time - this.lastAmbient > 3500) {
+      this.lastAmbient = time;
+      this.playTone(65 + Math.random()*25, 0.8, 'sine', 0.012);
     }
   }
 }

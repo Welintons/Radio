@@ -8,17 +8,21 @@ export const gameConfig = {
   backgroundColor: '#101713',
   width: 960,
   height: 600,
-
   scale: {
-    mode: Phaser.Scale.ENVELOP,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    fullscreenTarget: 'game'
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH
   },
-
   scene: [MenuScene, GameScene],
-
   render: {
     antialias: true,
-    pixelArt: false
+    pixelArt: false,
+    roundPixels: false
+  },
+  input: {
+    activePointers: 4
+  },
+  fps: {
+    target: 60,
+    forceSetTimeOut: false
   }
 };
