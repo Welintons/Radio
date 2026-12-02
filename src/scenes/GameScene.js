@@ -17,7 +17,6 @@ export default class GameScene extends Phaser.Scene {
 
   create() {
     this.createWorld();
-    this.createEnvironment();
     this.createPlayer();
     this.createKeyboard();
     this.createTouchControls();
