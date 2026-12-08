@@ -7,7 +7,11 @@
   "stream": "https://stm2.matutos.com.br:9628/stream",
   "metadata": {
     "url": "http://45.58.115.130:9628/stats?sid=1&json=1",
-    "campos": ["songtitle", "servergenre"]
+    "campos": [
+      "songtitle",
+      "servergenre"
+    ]
   },
-  "ativa": true
+  "ativa": true,
+  "logo": "assets/logos/educadora.png"
 }

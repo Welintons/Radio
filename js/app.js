@@ -45,8 +45,10 @@
 
   function logoMarkup(radio, featured = false) {
     const cls = featured ? 'featured-art' : 'station-logo';
-    if (radio.logo) {
-      return `<div class="${cls}"><img src="${escapeHTML(radio.logo)}" alt=""></div>`;
+    if (typeof radio.logo === 'string' &&
+        radio.logo.startsWith('assets/logos/') &&
+        !radio.logo.includes('..')) {
+      return `<div class="${cls}"><img src="${escapeHTML(radio.logo)}" alt="Logo de ${escapeHTML(radio.nome)}" onerror="this.remove()"></div>`;
     }
     return `<div class="${cls}"><i class="fa-solid fa-radio"></i></div>`;
   }
@@ -110,10 +112,27 @@
     if (!current) return;
 
     $('miniName').textContent = current.nome;
+
+    const miniLogo = document.querySelector('.mini-logo');
+    if (miniLogo) miniLogo.innerHTML = current.logo
+      ? `<img src="${escapeHTML(current.logo)}" alt="" onerror="this.remove()">`
+      : '<i class="fa-solid fa-radio"></i>';
+
     $('miniStatus').textContent = playing ? 'Ao vivo · Reproduzindo' : 'Pausada';
     $('miniPlay').innerHTML = `<i class="fa-solid ${playing ? 'fa-pause' : 'fa-play'}"></i>`;
 
     $('fullName').textContent = current.nome;
+
+    const artwork = document.querySelector('.station-artwork');
+    if (artwork) {
+      artwork.innerHTML = `
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        ${current.logo
+          ? `<img class="player-radio-logo" src="${escapeHTML(current.logo)}" alt="Logo de ${escapeHTML(current.nome)}" onerror="this.remove()">`
+          : '<i class="fa-solid fa-radio"></i>'}`;
+    }
+
     $('fullCity').textContent = `${current.frequencia || ''} · ${current.cidade || ''} · ${current.estado || 'CE'}`;
     $('fullPlay').innerHTML = `<i class="fa-solid ${playing ? 'fa-pause' : 'fa-play'}"></i>`;
     $('playerOverlay').classList.toggle('playing', playing);
