@@ -1,0 +1,14 @@
+@media(min-width:700px){
+  .app-header{padding-left:max(20px,calc((100vw - 560px)/2));padding-right:max(20px,calc((100vw - 560px)/2))}
+  .app-main{padding-top:12px}
+  .tab-bar{left:50%;right:auto;transform:translateX(-50%);width:600px;border-radius:17px 17px 0 0}
+  .mini-player{bottom:85px}
+  .player-content{padding-top:4vh}
+}
+
+@media(max-height:700px){
+  .player-content{padding-top:1vh}
+  .station-artwork{width:165px;height:165px;margin-bottom:18px}
+  .equalizer{margin:12px auto}
+  .main-controls{margin:8px 0 15px}
+}

@@ -1,0 +1,24 @@
+:root{
+  --bg:#0c100d;--surface:#151b16;--surface2:#1d261e;
+  --green:#b8f36b;--green-dark:#293d20;
+  --text:#f3f5ef;--muted:#849080;
+  --border:rgba(255,255,255,.07);
+}
+
+*{box-sizing:border-box}
+
+html{background:var(--bg);scroll-behavior:smooth}
+
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100dvh}
+
+button,input{font:inherit}
+
+button{cursor:pointer;color:inherit}
+
+.app-main{max-width:600px;margin:auto;padding:0 19px calc(180px + env(safe-area-inset-bottom))}
+
+.screen{display:none;padding-top:27px;animation:enter .22s ease}
+
+.screen.active{display:block}
+
+@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
