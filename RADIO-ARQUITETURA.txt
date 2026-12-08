@@ -1,0 +1,177 @@
+RADIO — DOCUMENTAÇÃO DO PROJETO
+================================
+
+REPOSITÓRIO
+GitHub: https://github.com/Welintons/Radio
+Diretório: ~/Radio
+
+OBJETIVO
+Criar um aplicativo de rádios regionais, começando pelo
+Crato e Juazeiro do Norte - Ceará.
+
+O projeto será preparado para gerar APK Android.
+
+TECNOLOGIAS
+- HTML5
+- CSS3
+- JavaScript
+- Java para integração Android
+- Gradle para compilação do APK
+- Git e GitHub para versionamento
+
+ESTRUTURA DO PROJETO
+
+Radio/
+├── index.html
+├── css/
+│   └── style.css
+├── js/
+│   ├── app.js
+│   ├── player.js
+│   └── catalogo.js
+├── radios/
+│   ├── manifest.json
+│   ├── crato/
+│   │   └── princesa.json
+│   └── juazeiro/
+├── assets/
+│   ├── logos/
+│   └── icons/
+└── android/
+    ├── settings.gradle
+    ├── build.gradle
+    └── app/
+        ├── build.gradle
+        └── src/
+            └── main/
+                ├── AndroidManifest.xml
+                ├── java/
+                │   └── br/com/ws/radio/
+                └── res/
+                    └── values/
+
+REGRA PRINCIPAL DO CATÁLOGO
+Nenhuma URL de transmissão será colocada diretamente
+no index.html.
+
+Cada emissora terá seu próprio arquivo JSON.
+
+O arquivo manifest.json será responsável por listar
+os arquivos das emissoras cadastradas.
+
+PADRÃO DE CADASTRO
+
+Exemplo: radios/crato/princesa.json
+
+{
+  "id": "princesa-fm",
+  "nome": "Princesa FM",
+  "cidade": "Crato",
+  "estado": "CE",
+  "frequencia": "99.1 FM",
+  "stream": "https://radio.saopaulo01.com.br:10815/stream",
+  "metadata": {
+    "url": "https://radio.saopaulo01.com.br:10815/status-json.xsl",
+    "campos": ["title", "genre"]
+  },
+  "ativa": true
+}
+
+METADADOS
+O aplicativo buscará somente:
+
+- title: música atual e artista.
+- genre: gênero musical.
+
+Os dados serão consultados no endpoint de metadados
+de cada emissora, quando disponível.
+
+PRIMEIRA RÁDIO CONFIRMADA
+
+Nome: Princesa FM
+Cidade: Crato - CE
+Frequência: 99,1 FM
+
+STREAM:
+https://radio.saopaulo01.com.br:10815/stream
+
+METADADOS:
+https://radio.saopaulo01.com.br:10815/status-json.xsl
+
+Servidor: Icecast 2.4.0
+Formato: AAC
+Bitrate: 128 kbps
+
+O usuário confirmou a transmissão como Princesa FM
+após testar a reprodução no VLC.
+
+FUNCIONALIDADES PLANEJADAS
+
+1. Catálogo de rádios.
+2. Separação por cidade.
+3. Busca de emissoras.
+4. Player de transmissão ao vivo.
+5. Reprodução em segundo plano.
+6. Controles de mídia Android.
+7. Música atual.
+8. Gênero musical.
+9. Favoritos.
+10. Atualização independente do catálogo.
+
+PREPARAÇÃO PARA APK
+
+A interface será desenvolvida em HTML, CSS e JavaScript.
+
+O aplicativo Android utilizará WebView para apresentar
+a interface e integração nativa em Java para recursos
+do sistema.
+
+A reprodução em segundo plano deverá utilizar serviço
+Android nativo e controles de mídia.
+
+A compilação será feita com Gradle.
+
+REGRAS DE DESENVOLVIMENTO
+
+- Não colocar streams diretamente no index.html.
+- Uma emissora por arquivo JSON.
+- Atualizar manifest.json ao adicionar emissoras.
+- Não duplicar informações do catálogo no JavaScript.
+- Tratar metadados indisponíveis sem interromper o player.
+- Testar cada transmissão antes de cadastrar.
+- Não criar funcionalidades falsas ou telas demonstrativas.
+- Testar o APK instalado no Android.
+
+COMO ADICIONAR UMA RÁDIO
+
+1. Criar o JSON na pasta da cidade.
+2. Preencher os dados da emissora.
+3. Informar o endereço do stream.
+4. Informar o endpoint de metadados, se existir.
+5. Adicionar o arquivo ao manifest.json.
+6. Testar a reprodução.
+
+GIT
+
+Entrar no projeto:
+cd ~/Radio
+
+Verificar alterações:
+git status
+
+Salvar alterações:
+git add .
+git commit -m "Atualização do projeto RADIO"
+git push
+
+ESTADO DO PROJETO
+
+Repositório: Welintons/Radio
+Diretório local: ~/Radio
+
+Arquitetura definida.
+Primeira emissora confirmada: Princesa FM.
+Implementação ainda pendente.
+
+Este documento registra as decisões arquiteturais
+para continuidade do desenvolvimento.
