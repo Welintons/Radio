@@ -1,177 +1,245 @@
 RADIO — DOCUMENTAÇÃO DO PROJETO
-================================
 
-REPOSITÓRIO
-GitHub: https://github.com/Welintons/Radio
-Diretório: ~/Radio
+Projeto: RADIO
+Desenvolvedor: WS
+Plataforma: Web / GitHub Pages
+Repositório: https://github.com/Welintons/Radio
+Endereço público: https://welintons.github.io/Radio/
+Diretório local: "~/Radio"
+Branch principal: "main"
 
-OBJETIVO
-Criar um aplicativo de rádios regionais, começando pelo
-Crato e Juazeiro do Norte - Ceará.
+---
 
-O projeto será preparado para gerar APK Android.
+1. Objetivo
 
-TECNOLOGIAS
-- HTML5
-- CSS3
-- JavaScript
-- Java para integração Android
-- Gradle para compilação do APK
-- Git e GitHub para versionamento
+O RADIO é um aplicativo de streaming de emissoras de rádio da região do Cariri, com foco inicial em Crato e Juazeiro do Norte, Ceará.
 
-ESTRUTURA DO PROJETO
+A proposta é oferecer uma experiência semelhante à de um aplicativo instalado, com interface moderna, reprodução de áudio, favoritos, pesquisa e organização por cidade.
+
+2. Estado atual do projeto
+
+- Interface mobile-first implementada.
+- Tema escuro com identidade visual verde.
+- Navegação entre telas.
+- Catálogo de emissoras carregado por arquivos JSON.
+- Player compacto e player expandido.
+- Reprodução e pausa de áudio.
+- Controle de volume.
+- Sistema de favoritos com armazenamento local.
+- Pesquisa e filtros por cidade.
+- Busca opcional de metadados das transmissões.
+- Estrutura JavaScript fragmentada em módulos.
+- Servidor HTTP local para desenvolvimento.
+
+A interface visual atual está aprovada. Alterações futuras devem preservar o padrão visual, salvo solicitação expressa.
+
+3. Estrutura de diretórios
+
+Estrutura implementada
 
 Radio/
+├── RADIO-ARQUITETURA.txt
 ├── index.html
 ├── css/
 │   └── style.css
 ├── js/
-│   ├── app.js
-│   ├── player.js
-│   └── catalogo.js
+│   ├── iniciar-aplicativo.js
+│   ├── sistema/
+│   │   ├── estado-aplicativo.js
+│   │   └── elementos-html.js
+│   ├── radios/
+│   │   ├── carregar-radios.js
+│   │   ├── filtrar-radios.js
+│   │   └── exibir-radios.js
+│   ├── favoritos/
+│   │   └── gerenciar-favoritos.js
+│   ├── reprodutor/
+│   │   └── controle-audio.js
+│   ├── navegacao/
+│   │   └── navegar-telas.js
+│   └── eventos/
+│       └── registrar-eventos.js
 ├── radios/
 │   ├── manifest.json
 │   ├── crato/
-│   │   └── princesa.json
+│   │   ├── princesa.json
+│   │   └── educadora.json
 │   └── juazeiro/
-├── assets/
-│   ├── logos/
-│   └── icons/
-└── android/
-    ├── settings.gradle
-    ├── build.gradle
-    └── app/
-        ├── build.gradle
-        └── src/
-            └── main/
-                ├── AndroidManifest.xml
-                ├── java/
-                │   └── br/com/ws/radio/
-                └── res/
-                    └── values/
+└── assets/
+    └── logos/
+        └── princesa.webp
 
-REGRA PRINCIPAL DO CATÁLOGO
-Nenhuma URL de transmissão será colocada diretamente
-no index.html.
+A pasta "juazeiro" representa a organização prevista para as futuras emissoras dessa cidade.
 
-Cada emissora terá seu próprio arquivo JSON.
+Organização futura do CSS
 
-O arquivo manifest.json será responsável por listar
-os arquivos das emissoras cadastradas.
+O CSS ainda está concentrado em "style.css". A próxima etapa é dividi-lo sem alterar o visual.
 
-PADRÃO DE CADASTRO
+css/
+├── base.css
+├── cabecalho.css
+├── inicio.css
+├── radios.css
+├── player.css
+├── navegacao.css
+└── responsividade.css
 
-Exemplo: radios/crato/princesa.json
+A divisão será feita conforme as responsabilidades de cada componente.
+
+4. Arquitetura JavaScript
+
+O projeto utiliza módulos JavaScript nativos com "import" e "export".
+
+Arquivo| Responsabilidade
+iniciar-aplicativo.js| Inicialização geral
+estado-aplicativo.js| Estado compartilhado
+elementos-html.js| Elementos, avisos e funções auxiliares
+carregar-radios.js| Carregamento do catálogo
+filtrar-radios.js| Pesquisa e filtros
+exibir-radios.js| Renderização das telas e players
+gerenciar-favoritos.js| Gerenciamento de favoritos
+controle-audio.js| Reprodução, pausa e metadados
+navegar-telas.js| Navegação
+registrar-eventos.js| Eventos e interações
+
+O ponto de entrada é:
+
+"js/iniciar-aplicativo.js"
+
+O HTML carrega o aplicativo por meio de:
+
+<script type="module" src="js/iniciar-aplicativo.js"></script>
+
+5. Catálogo de emissoras
+
+O catálogo é dinâmico e utiliza um manifesto central:
+
+"radios/manifest.json"
+
+Cada emissora possui seu próprio arquivo JSON.
+
+Manifesto atual
 
 {
-  "id": "princesa-fm",
-  "nome": "Princesa FM",
-  "cidade": "Crato",
-  "estado": "CE",
-  "frequencia": "99.1 FM",
-  "stream": "https://radio.saopaulo01.com.br:10815/stream",
-  "metadata": {
-    "url": "https://radio.saopaulo01.com.br:10815/status-json.xsl",
-    "campos": ["title", "genre"]
-  },
-  "ativa": true
+  "versao": 1,
+  "radios": [
+    "radios/crato/princesa.json",
+    "radios/crato/educadora.json"
+  ]
 }
 
-METADADOS
-O aplicativo buscará somente:
+Emissoras cadastradas
 
-- title: música atual e artista.
-- genre: gênero musical.
+Princesa FM
 
-Os dados serão consultados no endpoint de metadados
-de cada emissora, quando disponível.
+- Cidade: Crato
+- Frequência: 99.1 FM
+- Stream: "https://radio.saopaulo01.com.br:10815/stream"
+- Metadados: "https://radio.saopaulo01.com.br:10815/status-json.xsl"
 
-PRIMEIRA RÁDIO CONFIRMADA
+Rádio Educadora do Cariri
 
-Nome: Princesa FM
-Cidade: Crato - CE
-Frequência: 99,1 FM
+- Cidade: Crato
+- Frequência: 102.1 FM
+- Stream: "https://stm2.matutos.com.br:9628/stream"
+- Metadados: "http://45.58.115.130:9628/stats?sid=1&json=1"
 
-STREAM:
-https://radio.saopaulo01.com.br:10815/stream
+A ausência de metadados não deve impedir a reprodução da emissora.
 
-METADADOS:
-https://radio.saopaulo01.com.br:10815/status-json.xsl
+6. Funcionalidades
 
-Servidor: Icecast 2.4.0
-Formato: AAC
-Bitrate: 128 kbps
+Página inicial
 
-O usuário confirmou a transmissão como Princesa FM
-após testar a reprodução no VLC.
+- Emissora em destaque.
+- Lista de rádios.
+- Filtros por cidade.
+- Acesso rápido ao player.
 
-FUNCIONALIDADES PLANEJADAS
+Explorar
 
-1. Catálogo de rádios.
-2. Separação por cidade.
-3. Busca de emissoras.
-4. Player de transmissão ao vivo.
-5. Reprodução em segundo plano.
-6. Controles de mídia Android.
-7. Música atual.
-8. Gênero musical.
-9. Favoritos.
-10. Atualização independente do catálogo.
+- Pesquisa por nome.
+- Pesquisa por frequência.
+- Filtros por cidade.
 
-PREPARAÇÃO PARA APK
+Favoritos
 
-A interface será desenvolvida em HTML, CSS e JavaScript.
+- Adicionar e remover emissoras.
+- Persistência usando localStorage.
 
-O aplicativo Android utilizará WebView para apresentar
-a interface e integração nativa em Java para recursos
-do sistema.
+Player
 
-A reprodução em segundo plano deverá utilizar serviço
-Android nativo e controles de mídia.
+- Reprodução e pausa.
+- Player compacto.
+- Player expandido.
+- Controle de volume.
+- Identificação da emissora.
+- Exibição de metadados quando disponíveis.
+- Estado de conexão.
 
-A compilação será feita com Gradle.
+Configurações
 
-REGRAS DE DESENVOLVIMENTO
+- Tela de configurações já presente na interface.
+- Novas funcionalidades poderão ser incorporadas posteriormente.
 
-- Não colocar streams diretamente no index.html.
-- Uma emissora por arquivo JSON.
-- Atualizar manifest.json ao adicionar emissoras.
-- Não duplicar informações do catálogo no JavaScript.
-- Tratar metadados indisponíveis sem interromper o player.
-- Testar cada transmissão antes de cadastrar.
-- Não criar funcionalidades falsas ou telas demonstrativas.
-- Testar o APK instalado no Android.
+7. Desenvolvimento local
 
-COMO ADICIONAR UMA RÁDIO
+O desenvolvimento é realizado pelo Termux.
 
-1. Criar o JSON na pasta da cidade.
-2. Preencher os dados da emissora.
-3. Informar o endereço do stream.
-4. Informar o endpoint de metadados, se existir.
-5. Adicionar o arquivo ao manifest.json.
-6. Testar a reprodução.
+Para iniciar o servidor:
 
-GIT
-
-Entrar no projeto:
 cd ~/Radio
+python -m http.server 8000 --bind 0.0.0.0
 
-Verificar alterações:
-git status
+Abrir no navegador:
 
-Salvar alterações:
-git add .
-git commit -m "Atualização do projeto RADIO"
-git push
+"http://127.0.0.1:8000"
 
-ESTADO DO PROJETO
+O servidor permanece em execução enquanto o terminal estiver aberto.
 
-Repositório: Welintons/Radio
-Diretório local: ~/Radio
+Alterações em HTML, CSS e JavaScript podem ser visualizadas após atualizar a página.
 
-Arquitetura definida.
-Primeira emissora confirmada: Princesa FM.
-Implementação ainda pendente.
+8. Publicação
 
-Este documento registra as decisões arquiteturais
-para continuidade do desenvolvimento.
+O projeto utiliza GitHub Pages.
+
+Fluxo de publicação:
+
+cd ~/Radio
+git status --short
+git add index.html js css radios assets
+git commit -m "Atualiza aplicativo RADIO"
+git push origin main
+
+O GitHub Pages publica o conteúdo da branch principal.
+
+Arquivos de backup não devem ser enviados junto com os arquivos públicos.
+
+9. Regras de desenvolvimento
+
+1. Preservar a identidade visual aprovada.
+2. Utilizar nomes de arquivos em português.
+3. Evitar arquivos com responsabilidades duplicadas.
+4. Não criar módulos vazios.
+5. Cada emissora deve possuir seu próprio JSON.
+6. O manifesto deve controlar quais emissoras estão cadastradas.
+7. Falhas de metadados não podem interromper o áudio.
+8. Testar localmente antes de publicar.
+9. Não publicar arquivos de backup.
+10. Priorizar funcionalidades reais em vez de telas demonstrativas.
+
+10. Próximas etapas
+
+1. Fragmentar o CSS sem modificar o visual.
+2. Testar reprodução, favoritos, filtros e navegação.
+3. Revisar os módulos e remover implementações antigas após validação.
+4. Melhorar compatibilidade e experiência em dispositivos móveis.
+5. Implementar integração com MediaSession, se viável.
+6. Avaliar notificações e instalação como aplicativo.
+7. Ampliar o catálogo de emissoras do Cariri.
+8. Publicar as atualizações no GitHub Pages.
+
+---
+
+Documento de referência do projeto RADIO.
+
+Este documento diferencia a estrutura já implementada das melhorias planejadas. Deve ser atualizado conforme novas funcionalidades forem concluídas.
