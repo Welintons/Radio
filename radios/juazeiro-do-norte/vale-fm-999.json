@@ -1,0 +1,12 @@
+{
+  "id": "vale-fm-999",
+  "nome": "Vale FM",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "99,9 FM",
+  "stream": "https://s01.transmissaodigital.com:7118/stream/1/",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/vale-fm-juazeiro-do-norte",
+  "logo": "vale-fm.webp"
+}

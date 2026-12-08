@@ -1,0 +1,11 @@
+{
+  "id": "atlantis-fm",
+  "nome": "Rádio Atlantis FM",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "Web",
+  "stream": "https://server22.srvsh.com.br:7718/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-atlantis-fm"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "radio-1059",
+  "nome": "Rádio 105.9 FM",
+  "cidade": "Crato",
+  "estado": "CE",
+  "frequencia": "105,9 FM",
+  "stream": "https://stm3.jnbhost.com.br:7124/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-105-9-fm-crato"
+}

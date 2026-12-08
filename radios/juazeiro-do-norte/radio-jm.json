@@ -1,0 +1,12 @@
+{
+  "id": "radio-jm",
+  "nome": "Rádio JM",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "107,1 FM",
+  "stream": "https://radio.webfrequencia.com.br/listen/radiojm/radiojm",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-jm-107-1-fm",
+  "logo": "jm.webp"
+}

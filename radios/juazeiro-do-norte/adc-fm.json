@@ -1,0 +1,11 @@
+{
+  "id": "adc-fm",
+  "nome": "Rádio ADC",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "87,9 FM",
+  "stream": "https://stm12.painelcast.com:6718/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-adc-87-9-fm"
+}

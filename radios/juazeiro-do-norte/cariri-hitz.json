@@ -1,0 +1,11 @@
+{
+  "id": "cariri-hitz",
+  "nome": "Rádio Cariri Hitz",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "Web",
+  "stream": "https://server05.srvsh.com.br:7316/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-cariri-hitz"
+}

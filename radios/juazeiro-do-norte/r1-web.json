@@ -1,0 +1,11 @@
+{
+  "id": "r1-web",
+  "nome": "R1 Web Rádio",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "Web",
+  "stream": "https://8296.brasilstream.com.br/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/r1-web-radio"
+}

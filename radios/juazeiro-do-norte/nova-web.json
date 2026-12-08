@@ -1,0 +1,11 @@
+{
+  "id": "nova-web",
+  "nome": "Rádio Nova Web",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "Web",
+  "stream": "https://servidor31-3.brlogic.com:7144/live",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-nova-web-juazeiro-do-norte"
+}

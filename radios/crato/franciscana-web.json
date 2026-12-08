@@ -1,0 +1,11 @@
+{
+  "id": "franciscana-web",
+  "nome": "Rádio Franciscana Web",
+  "cidade": "Crato",
+  "estado": "CE",
+  "frequencia": "Web",
+  "stream": "https://server02.srvsh.com.br:6720/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-franciscana-web"
+}

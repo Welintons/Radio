@@ -26,9 +26,9 @@ export function caminhoLogo(radio) {
 
   if (
     typeof logo === 'string' &&
-    /^assets\/logos\/[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg|svg)$/i.test(logo)
+    /^[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg|svg)$/i.test(logo)
   ) {
-    return logo;
+    return `assets/logos/${logo}`;
   }
 
   return '';

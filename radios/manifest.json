@@ -3,6 +3,17 @@
   "radios": [
     "radios/crato/princesa.json",
     "radios/crato/educadora.json",
-    "radios/crato/somzoom.json"
+    "radios/crato/somzoom.json",
+    "radios/crato/radio-1059.json",
+    "radios/crato/franciscana-web.json",
+    "radios/crato/tribo-cariri.json",
+    "radios/juazeiro-do-norte/vale-fm-999.json",
+    "radios/juazeiro-do-norte/radio-jm.json",
+    "radios/juazeiro-do-norte/adc-fm.json",
+    "radios/juazeiro-do-norte/r1-web.json",
+    "radios/juazeiro-do-norte/nova-web.json",
+    "radios/juazeiro-do-norte/atlantis-fm.json",
+    "radios/juazeiro-do-norte/cariri-hitz.json",
+    "radios/juazeiro-do-norte/juamix.json"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "id": "juamix",
+  "nome": "Rádio JuáMix",
+  "cidade": "Juazeiro do Norte",
+  "estado": "CE",
+  "frequencia": "Web",
+  "stream": "https://server06.srvsh.com.br:7008/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-juamix"
+}

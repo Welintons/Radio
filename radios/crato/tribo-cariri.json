@@ -1,0 +1,11 @@
+{
+  "id": "tribo-cariri",
+  "nome": "Rádio Tribo Cariri",
+  "cidade": "Crato",
+  "estado": "CE",
+  "frequencia": "Web",
+  "stream": "https://stm3.jnbhost.com.br:7144/stream",
+  "ativa": true,
+  "validacao": "pendente",
+  "fonte_captura": "https://puroradio.com.br/radio/radio-tribo-cariri"
+}

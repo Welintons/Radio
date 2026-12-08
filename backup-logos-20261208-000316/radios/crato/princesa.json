@@ -1,0 +1,17 @@
+{
+  "id": "princesa-fm",
+  "nome": "Princesa FM",
+  "cidade": "Crato",
+  "estado": "CE",
+  "frequencia": "99.1 FM",
+  "stream": "https://radio.saopaulo01.com.br:10815/stream",
+  "metadata": {
+    "url": "https://radio.saopaulo01.com.br:10815/status-json.xsl",
+    "campos": [
+      "title",
+      "genre"
+    ]
+  },
+  "ativa": true,
+  "logo": "assets/logos/princesa.webp"
+}
