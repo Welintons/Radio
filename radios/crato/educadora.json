@@ -1,0 +1,13 @@
+{
+  "id": "educadora-cariri",
+  "nome": "Rádio Educadora do Cariri",
+  "cidade": "Crato",
+  "estado": "CE",
+  "frequencia": "102.1 FM",
+  "stream": "http://45.58.115.130:9628/stream",
+  "metadata": {
+    "url": "http://45.58.115.130:9628/stats?sid=1&json=1",
+    "campos": ["songtitle", "servergenre"]
+  },
+  "ativa": true
+}
