@@ -1,171 +1,137 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d14">
-  <meta name="description" content="RADIO — As melhores emissoras do Cariri em um só lugar.">
-  <title>RADIO — Sua região, sua rádio.</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10130f">
+<title>RADIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
 
-  <header class="header">
-    <a class="brand" href="#">
-      <div class="brand-icon"><i class="fa-solid fa-radio"></i></div>
-      <span>RADIO<span class="brand-dot">.</span></span>
-    </a>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon"><i class="fa-solid fa-radio"></i></span>RADIO<span class="brand-dot">.</span></div>
+  <button class="icon-btn" id="headerSearch" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
+</header>
 
-    <nav class="desktop-nav">
-      <a href="#inicio" class="active">Início</a>
-      <a href="#emissoras">Emissoras</a>
-      <a href="#favoritos">Favoritos</a>
-    </nav>
-
-    <div class="header-right">
-      <span class="region-label"><i class="fa-solid fa-location-dot"></i> CARIRI · CE</span>
-      <button class="mobile-menu" id="menuBtn" aria-label="Menu">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero" id="inicio">
-      <div class="hero-content">
-        <div class="eyebrow"><span class="live-dot"></span> O SOM DA NOSSA REGIÃO</div>
-        <h1>Sua região.<br>Sua <span>rádio.</span></h1>
-        <p>As vozes, as músicas e as notícias do Cariri. Tudo em um só lugar.</p>
-
-        <div class="hero-actions">
-          <a href="#emissoras" class="primary-btn">
-            Explorar rádios <i class="fa-solid fa-arrow-right"></i>
-          </a>
-          <div class="listeners-note">
-            <i class="fa-solid fa-headphones"></i>
-            <span>Conecte-se ao Cariri</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-art">
-        <div class="art-orbit orbit-one"></div>
-        <div class="art-orbit orbit-two"></div>
-        <div class="art-disc">
-          <div class="disc-inner"><i class="fa-solid fa-radio"></i></div>
-        </div>
-        <div class="floating-tag tag-top">
-          <span class="live-dot"></span> AO VIVO
-        </div>
-        <div class="floating-tag tag-bottom">
-          <i class="fa-solid fa-wave-square"></i> 100% CARIRI
-        </div>
-      </div>
-    </section>
-
-    <section class="stats-strip">
-      <div><strong id="radioCount">02</strong><span>EMISSORAS</span></div>
-      <div><strong>01</strong><span>REGIÃO</span></div>
-      <div><strong>24/7</strong><span>NO SEU RITMO</span></div>
-    </section>
-
-    <section class="stations-section" id="emissoras">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">SINTONIZE SUA REGIÃO</div>
-          <h2>Encontre sua <span>rádio.</span></h2>
-        </div>
-        <div class="search-box">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input id="searchInput" type="search" placeholder="Buscar emissora..." autocomplete="off">
-          <kbd>⌕</kbd>
-        </div>
-      </div>
-
-      <div class="filters" id="cityFilters">
-        <button class="filter active" data-city="todas">Todas</button>
-        <button class="filter" data-city="Crato">Crato</button>
-        <button class="filter" data-city="Juazeiro do Norte">Juazeiro do Norte</button>
-      </div>
-
-      <div class="station-grid" id="stationGrid">
-        <div class="loading-state">
-          <div class="loader"></div>
-          <span>Carregando emissoras...</span>
-        </div>
-      </div>
-
-      <div class="empty-state hidden" id="emptyState">
-        <i class="fa-solid fa-radio"></i>
-        <h3>Nenhuma rádio encontrada</h3>
-        <p>Tente buscar por outro nome ou cidade.</p>
-      </div>
-    </section>
-
-    <section class="regional-banner">
-      <div class="banner-icon"><i class="fa-solid fa-tower-broadcast"></i></div>
-      <div>
-        <span class="eyebrow">FEITO PARA O CARIRI</span>
-        <h2>A nossa região tem voz.</h2>
-        <p>Descubra as emissoras que fazem parte do nosso dia a dia.</p>
-      </div>
-      <div class="banner-decoration">CE</div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <a class="brand" href="#">
-      <div class="brand-icon"><i class="fa-solid fa-radio"></i></div>
-      <span>RADIO<span class="brand-dot">.</span></span>
-    </a>
-    <span>O som da nossa região.</span>
-    <span>© 2026 RADIO</span>
-  </footer>
-
-  <div class="player" id="player">
-    <div class="player-main">
-      <div class="now-art" id="nowArt"><i class="fa-solid fa-radio"></i></div>
-
-      <div class="now-info">
-        <span class="now-label"><span class="live-dot"></span> <span id="playerStatus">PRONTO PARA SINTONIZAR</span></span>
-        <strong id="nowName">Escolha uma emissora</strong>
-        <span id="nowTrack">O som do Cariri espera por você</span>
-      </div>
-
-      <button class="favorite-player" id="playerFavorite" aria-label="Favoritar" disabled>
-        <i class="fa-regular fa-heart"></i>
-      </button>
+<main>
+  <section class="page active" id="page-home">
+    <div class="greeting">
+      <div class="eyebrow"><span class="live-dot"></span> RÁDIOS AO VIVO</div>
+      <h1>Sua região.<br><span>Sua rádio.</span></h1>
+      <p>O som que conecta o Cariri.</p>
     </div>
 
-    <div class="player-controls">
-      <button class="play-button" id="playButton" aria-label="Reproduzir">
-        <i class="fa-solid fa-play"></i>
-      </button>
-      <div class="player-volume">
-        <i class="fa-solid fa-volume-high"></i>
-        <input type="range" id="volumeControl" min="0" max="1" step="0.05" value="0.8">
-      </div>
+    <div class="section-heading">
+      <div><span class="eyebrow">ESCUTE AGORA</span><h2>Em destaque</h2></div>
+      <button class="text-btn" data-page="explore">Ver todas <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div id="featuredRadio" class="featured-placeholder">
+      <i class="fa-solid fa-tower-broadcast"></i>
+      <span>Carregando emissoras...</span>
     </div>
 
-    <div class="player-live">
-      <span class="live-dot"></span>
-      <span>LIVE</span>
+    <div class="section-heading">
+      <div><span class="eyebrow">SINTONIZE</span><h2>Emissoras</h2></div>
+      <span class="count" id="radioCount">0 rádios</span>
     </div>
+    <div class="chips">
+      <button class="chip active" data-filter="Todas">Todas</button>
+      <button class="chip" data-filter="Crato">Crato</button>
+      <button class="chip" data-filter="Juazeiro">Juazeiro</button>
+    </div>
+    <div class="radio-list" id="homeRadios"></div>
+  </section>
+
+  <section class="page" id="page-explore">
+    <div class="page-title">
+      <span class="eyebrow">DESCUBRA</span>
+      <h1>Explorar</h1>
+      <p>Encontre sua próxima sintonia.</p>
+    </div>
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="search" placeholder="Buscar emissora ou cidade...">
+    </div>
+    <div class="chips">
+      <button class="chip active" data-explore-filter="Todas">Todas</button>
+      <button class="chip" data-explore-filter="Crato">Crato</button>
+      <button class="chip" data-explore-filter="Juazeiro">Juazeiro</button>
+    </div>
+    <div class="radio-list" id="exploreRadios"></div>
+  </section>
+
+  <section class="page" id="page-favorites">
+    <div class="page-title">
+      <span class="eyebrow">SUA COLEÇÃO</span>
+      <h1>Favoritos</h1>
+      <p>As rádios que você mais gosta.</p>
+    </div>
+    <div class="radio-list" id="favoriteRadios"></div>
+  </section>
+
+  <section class="page" id="page-settings">
+    <div class="page-title">
+      <span class="eyebrow">RADIO</span>
+      <h1>Configurações</h1>
+      <p>Informações do aplicativo.</p>
+    </div>
+    <div class="settings-card">
+      <div class="settings-icon"><i class="fa-solid fa-radio"></i></div>
+      <div><strong>RADIO Cariri</strong><p>Rádios da nossa região.</p></div>
+    </div>
+    <div class="settings-card">
+      <i class="fa-solid fa-location-dot"></i>
+      <div><strong>Região</strong><p>Crato e Juazeiro do Norte · CE</p></div>
+    </div>
+    <div class="settings-card">
+      <i class="fa-solid fa-circle-info"></i>
+      <div><strong>Versão</strong><p>1.0.0</p></div>
+    </div>
+  </section>
+</main>
+
+<div class="mini-player hidden" id="miniPlayer">
+  <div class="mini-art"><i class="fa-solid fa-tower-broadcast"></i></div>
+  <div class="mini-info">
+    <strong id="miniName">Nenhuma rádio</strong>
+    <span id="miniCity">Escolha uma emissora</span>
   </div>
+  <button class="mini-control" id="miniPlay"><i class="fa-solid fa-play"></i></button>
+  <button class="mini-control" id="miniExpand"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+</div>
 
-  <audio id="audioPlayer" preload="none"></audio>
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home"><i class="fa-solid fa-house"></i><span>Início</span></button>
+  <button class="nav-item" data-page="explore"><i class="fa-solid fa-compass"></i><span>Explorar</span></button>
+  <button class="nav-item" data-page="favorites"><i class="fa-solid fa-heart"></i><span>Favoritos</span></button>
+  <button class="nav-item" data-page="settings"><i class="fa-solid fa-gear"></i><span>Ajustes</span></button>
+</nav>
 
-  <div class="toast" id="toast"></div>
+<div class="player-overlay" id="playerOverlay">
+  <div class="player-sheet">
+    <div class="sheet-handle"></div>
+    <button class="close-player" id="closePlayer"><i class="fa-solid fa-chevron-down"></i></button>
+    <div class="player-cover"><div class="cover-rings"><i class="fa-solid fa-radio"></i></div></div>
+    <div class="now-playing"><span class="eyebrow"><span class="live-dot"></span> TRANSMITINDO AO VIVO</span><h2 id="fullName">RADIO</h2><p id="fullCity">Cariri · Ceará</p></div>
+    <div class="sound-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="player-controls">
+      <button id="fullFavorite" class="icon-btn"><i class="fa-regular fa-heart"></i></button>
+      <button id="fullPlay" class="big-play"><i class="fa-solid fa-play"></i></button>
+      <button id="fullClose" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="volume-row"><i class="fa-solid fa-volume-low"></i><input id="volumeControl" type="range" min="0" max="1" step=".01" value="1"><i class="fa-solid fa-volume-high"></i></div>
+    <div class="player-status" id="playerStatus">Selecione uma emissora</div>
+  </div>
+</div>
 
-  <script src="js/catalogo.js"></script>
-  <script src="js/player.js"></script>
-  <script src="js/app.js"></script>
+<audio id="audioPlayer" preload="none"></audio>
+<div class="toast" id="toast"></div>
+
+<script src="js/catalogo.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

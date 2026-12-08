@@ -1,160 +1,253 @@
-window.RadioApp = (() => {
+(() => {
+  const $ = id => document.getElementById(id);
+  const audio = $('audioPlayer');
   let radios = [];
-  let cidade = 'todas';
-  let busca = '';
-  let favoritos = JSON.parse(localStorage.getItem('radio_favoritos') || '[]');
+  let current = null;
+  let playing = false;
+  let homeFilter = 'Todas';
+  let exploreFilter = 'Todas';
+  let search = '';
+  let toastTimer;
 
-  const grid = document.getElementById('stationGrid');
-  const empty = document.getElementById('emptyState');
+  const favorites = new Set(JSON.parse(localStorage.getItem('radio_favorites') || '[]'));
 
-  function favorito(id) {
-    return favoritos.includes(id);
+  function notify(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
-  function alternarFavorito(id) {
-    favoritos = favorito(id)
-      ? favoritos.filter(x => x !== id)
-      : [...favoritos, id];
-
-    localStorage.setItem('radio_favoritos', JSON.stringify(favoritos));
-    renderizar();
-    RadioPlayer.atualizar();
+  function isFavorite(radio) {
+    return favorites.has(radio.id);
   }
 
-  function atualizarCards() {
-    const atual = RadioPlayer.atual();
-
-    document.querySelectorAll('.station-card').forEach(card => {
-      const ativo = atual && card.dataset.id === atual.id && RadioPlayer.tocando();
-      card.classList.toggle('playing', !!ativo);
-
-      const btn = card.querySelector('.station-play');
-      if (btn) {
-        btn.innerHTML = ativo
-          ? '<i class="fa-solid fa-pause"></i>'
-          : '<i class="fa-solid fa-play"></i>';
-      }
-    });
+  function saveFavorites() {
+    localStorage.setItem('radio_favorites', JSON.stringify([...favorites]));
   }
 
-  function criarCard(radio) {
-    const card = document.createElement('article');
-    card.className = 'station-card';
-    card.dataset.id = radio.id;
+  function toggleFavorite(radio) {
+    if (isFavorite(radio)) favorites.delete(radio.id);
+    else favorites.add(radio.id);
+    saveFavorites();
+    render();
+  }
 
-    const logo = document.createElement('div');
-    logo.className = 'station-logo';
+  function playIcon() {
+    return playing ? 'fa-pause' : 'fa-play';
+  }
 
-    if (radio.logo) {
-      const img = document.createElement('img');
-      img.src = radio.logo;
-      img.alt = radio.nome;
-      img.onerror = () => logo.innerHTML = '<i class="fa-solid fa-radio"></i>';
-      logo.appendChild(img);
-    } else {
-      logo.innerHTML = '<i class="fa-solid fa-radio"></i>';
+  function updatePlayer() {
+    $('miniPlayer').classList.toggle('hidden', !current);
+    if (!current) return;
+
+    $('miniName').textContent = current.nome;
+    $('miniCity').textContent = `${current.frequencia || ''} · ${current.cidade || ''}`;
+    $('fullName').textContent = current.nome;
+    $('fullCity').textContent = `${current.frequencia || ''} · ${current.cidade || ''} · ${current.estado || 'CE'}`;
+    $('miniPlay').innerHTML = `<i class="fa-solid ${playIcon()}"></i>`;
+    $('fullPlay').innerHTML = `<i class="fa-solid ${playIcon()}"></i>`;
+    $('playerOverlay').classList.toggle('playing', playing);
+    $('fullFavorite').innerHTML = `<i class="${isFavorite(current) ? 'fa-solid' : 'fa-regular'} fa-heart"></i>`;
+    $('fullFavorite').style.color = isFavorite(current) ? 'var(--green)' : '';
+  }
+
+  async function playRadio(radio) {
+    if (!radio || !radio.stream) return;
+
+    if (current && current.id === radio.id) {
+      togglePlayback();
+      return;
     }
 
-    const details = document.createElement('div');
-    details.className = 'station-details';
+    current = radio;
+    playing = false;
+    audio.pause();
+    audio.src = radio.stream;
+    audio.load();
+    $('playerStatus').textContent = 'Conectando à emissora...';
+    updatePlayer();
+    $('playerOverlay').classList.add('open');
 
-    const frequency = document.createElement('span');
-    frequency.className = 'station-frequency';
-    frequency.textContent = radio.frequencia || 'RÁDIO ONLINE';
-
-    const name = document.createElement('h3');
-    name.textContent = radio.nome;
-
-    const location = document.createElement('p');
-    location.textContent = `${radio.cidade} · ${radio.estado || 'CE'}`;
-
-    details.append(frequency, name, location);
-
-    const actions = document.createElement('div');
-    actions.className = 'station-actions';
-
-    const fav = document.createElement('button');
-    fav.className = 'icon-btn' + (favorito(radio.id) ? ' is-favorite' : '');
-    fav.setAttribute('aria-label', 'Favoritar rádio');
-    fav.innerHTML = favorito(radio.id)
-      ? '<i class="fa-solid fa-heart"></i>'
-      : '<i class="fa-regular fa-heart"></i>';
-    fav.addEventListener('click', () => alternarFavorito(radio.id));
-
-    const play = document.createElement('button');
-    play.className = 'station-play';
-    play.setAttribute('aria-label', 'Reproduzir rádio');
-    play.innerHTML = '<i class="fa-solid fa-play"></i>';
-    play.addEventListener('click', () => RadioPlayer.tocar(radio));
-
-    actions.append(fav, play);
-    card.append(logo, details, actions);
-
-    return card;
-  }
-
-  function renderizar() {
-    const filtradas = radios.filter(r => {
-      const cidadeOK = cidade === 'todas' || r.cidade === cidade;
-      const buscaOK = `${r.nome} ${r.cidade} ${r.frequencia || ''}`
-        .toLowerCase().includes(busca.toLowerCase());
-
-      return cidadeOK && buscaOK;
-    });
-
-    grid.replaceChildren();
-
-    if (!filtradas.length) {
-      empty.classList.remove('hidden');
-    } else {
-      empty.classList.add('hidden');
-      filtradas.forEach(r => grid.appendChild(criarCard(r)));
-    }
-
-    document.getElementById('radioCount').textContent =
-      String(radios.length).padStart(2, '0');
-
-    atualizarCards();
-  }
-
-  document.getElementById('searchInput').addEventListener('input', e => {
-    busca = e.target.value.trim();
-    renderizar();
-  });
-
-  document.querySelectorAll('.filter').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      cidade = btn.dataset.city;
-      renderizar();
-    });
-  });
-
-  document.getElementById('playerFavorite').addEventListener('click', () => {
-    const atual = RadioPlayer.atual();
-    if (atual) alternarFavorito(atual.id);
-  });
-
-  document.getElementById('menuBtn').addEventListener('click', () => {
-    document.getElementById('emissoras').scrollIntoView({behavior:'smooth'});
-  });
-
-  async function iniciar() {
     try {
-      radios = await RadioCatalogo.carregar();
-      renderizar();
-    } catch (e) {
-      grid.innerHTML = '<div class="loading-state">Não foi possível carregar o catálogo. Verifique o manifest.json.</div>';
-      console.error(e);
+      await audio.play();
+      playing = true;
+      $('playerStatus').textContent = 'Reproduzindo ao vivo';
+    } catch (error) {
+      playing = false;
+      $('playerStatus').textContent = 'Não foi possível iniciar. Toque em reproduzir.';
+      notify('Falha ao conectar. Tente novamente.');
+    }
+    updatePlayer();
+  }
+
+  async function togglePlayback() {
+    if (!current) return;
+    if (playing) {
+      audio.pause();
+      playing = false;
+      $('playerStatus').textContent = 'Reprodução pausada';
+    } else {
+      try {
+        await audio.play();
+        playing = true;
+        $('playerStatus').textContent = 'Reproduzindo ao vivo';
+      } catch (error) {
+        playing = false;
+        $('playerStatus').textContent = 'Falha na conexão com a emissora';
+      }
+    }
+    updatePlayer();
+  }
+
+  function card(radio) {
+    const favorite = isFavorite(radio);
+    return `
+      <article class="radio-card">
+        <div class="station-art"><i class="fa-solid fa-radio"></i></div>
+        <div class="station-info">
+          <strong>${escapeHTML(radio.nome)}</strong>
+          <span>${escapeHTML(radio.frequencia || 'Rádio')} · ${escapeHTML(radio.cidade || '')}</span>
+        </div>
+        <div class="station-actions">
+          <button class="fav ${favorite ? 'active' : ''}" data-fav="${escapeHTML(radio.id)}" aria-label="Favoritar">
+            <i class="${favorite ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+          </button>
+          <button class="play-small" data-play="${escapeHTML(radio.id)}" aria-label="Reproduzir">
+            <i class="fa-solid ${current?.id === radio.id && playing ? 'fa-pause' : 'fa-play'}"></i>
+          </button>
+        </div>
+      </article>`;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+    })[char]);
+  }
+
+  function filtered(list, filter, query = '') {
+    return list.filter(radio => {
+      const city = (radio.cidade || '').toLowerCase();
+      const matchesCity = filter === 'Todas' || city.includes(filter.toLowerCase());
+      const term = query.toLowerCase();
+      const matchesSearch = !term || `${radio.nome} ${radio.cidade} ${radio.frequencia}`.toLowerCase().includes(term);
+      return matchesCity && matchesSearch;
+    });
+  }
+
+  function fillList(id, list, emptyText) {
+    $(id).innerHTML = list.length
+      ? list.map(card).join('')
+      : `<div class="empty-state"><i class="fa-solid fa-radio"></i>${emptyText}</div>`;
+  }
+
+  function render() {
+    const home = filtered(radios, homeFilter);
+    const explore = filtered(radios, exploreFilter, search);
+    const favs = radios.filter(isFavorite);
+
+    $('radioCount').textContent = `${radios.length} ${radios.length === 1 ? 'rádio' : 'rádios'}`;
+    fillList('homeRadios', home, 'Nenhuma emissora encontrada.');
+    fillList('exploreRadios', explore, 'Nenhuma emissora encontrada.');
+    fillList('favoriteRadios', favs, 'Você ainda não adicionou rádios aos favoritos.');
+
+    const featured = radios[0];
+    $('featuredRadio').innerHTML = featured ? `
+      <div class="featured-card">
+        <div class="station-art"><i class="fa-solid fa-tower-broadcast"></i></div>
+        <div class="station-info"><span class="eyebrow">DESTAQUE DA REGIÃO</span><strong>${escapeHTML(featured.nome)}</strong><span>${escapeHTML(featured.frequencia || '')} · ${escapeHTML(featured.cidade || '')}</span></div>
+        <button class="featured-play" data-play="${escapeHTML(featured.id)}"><i class="fa-solid fa-play"></i></button>
+      </div>` : '<div class="featured-placeholder">Nenhuma emissora disponível.</div>';
+
+    updatePlayer();
+  }
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page.id === `page-${name}`));
+    document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.page === name));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.addEventListener('click', event => {
+    const play = event.target.closest('[data-play]');
+    if (play) {
+      const radio = radios.find(r => r.id === play.dataset.play);
+      if (radio) playRadio(radio);
+      return;
+    }
+
+    const fav = event.target.closest('[data-fav]');
+    if (fav) {
+      const radio = radios.find(r => r.id === fav.dataset.fav);
+      if (radio) toggleFavorite(radio);
+      return;
+    }
+
+    const nav = event.target.closest('[data-page]');
+    if (nav) showPage(nav.dataset.page);
+
+    const filter = event.target.closest('[data-filter]');
+    if (filter) {
+      homeFilter = filter.dataset.filter;
+      filter.parentElement.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === filter));
+      render();
+    }
+
+    const explore = event.target.closest('[data-explore-filter]');
+    if (explore) {
+      exploreFilter = explore.dataset.exploreFilter;
+      explore.parentElement.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === explore));
+      render();
+    }
+  });
+
+  $('searchInput').addEventListener('input', event => {
+    search = event.target.value;
+    render();
+  });
+
+  $('headerSearch').addEventListener('click', () => {
+    showPage('explore');
+    $('searchInput').focus();
+  });
+
+  $('miniPlay').addEventListener('click', togglePlayback);
+  $('miniExpand').addEventListener('click', () => $('playerOverlay').classList.add('open'));
+  $('fullPlay').addEventListener('click', togglePlayback);
+  $('fullFavorite').addEventListener('click', () => current && toggleFavorite(current));
+  $('closePlayer').addEventListener('click', () => $('playerOverlay').classList.remove('open'));
+  $('fullClose').addEventListener('click', () => $('playerOverlay').classList.remove('open'));
+  $('volumeControl').addEventListener('input', event => audio.volume = Number(event.target.value));
+
+  audio.addEventListener('playing', () => {
+    playing = true;
+    $('playerStatus').textContent = 'Reproduzindo ao vivo';
+    updatePlayer();
+  });
+
+  audio.addEventListener('pause', () => {
+    playing = false;
+    updatePlayer();
+  });
+
+  audio.addEventListener('error', () => {
+    playing = false;
+    $('playerStatus').textContent = 'Erro ao carregar a transmissão';
+    updatePlayer();
+  });
+
+  async function init() {
+    try {
+      radios = await window.RadioCatalogo.carregar();
+      render();
+    } catch (error) {
+      $('featuredRadio').innerHTML = '<div class="featured-placeholder">Não foi possível carregar as emissoras.</div>';
+      fillList('homeRadios', [], 'Verifique o catálogo de rádios.');
+      console.error(error);
     }
   }
 
-  iniciar();
-
-  return {
-    favorito,
-    atualizarCards,
-    alternarFavorito
-  };
+  init();
 })();
