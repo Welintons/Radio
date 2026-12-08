@@ -1,0 +1,17 @@
+{
+  "id": "somzoom-sat",
+  "nome": "SomZoom Sat",
+  "cidade": "Crato",
+  "estado": "CE",
+  "frequencia": "106,5 FM",
+  "logo": "assets/logos/somzoom.png",
+  "stream": "https://str.7br.com.br/listen/somzoom_sat/stream",
+  "metadata": {
+    "url": "https://str.7br.com.br/status-json.xsl",
+    "campos": {
+      "title": "title",
+      "genre": "genre"
+    }
+  },
+  "ativa": true
+}

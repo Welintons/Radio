@@ -2,6 +2,7 @@
   "versao": 1,
   "radios": [
     "radios/crato/princesa.json",
-    "radios/crato/educadora.json"
+    "radios/crato/educadora.json",
+    "radios/crato/somzoom.json"
   ]
 }

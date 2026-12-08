@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c100d">
+<title>No Ar — Cariri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/cabecalho.css">
+<link rel="stylesheet" href="css/inicio.css">
+<link rel="stylesheet" href="css/radios.css">
+<link rel="stylesheet" href="css/navegacao.css">
+<link rel="stylesheet" href="css/player.css">
+<link rel="stylesheet" href="css/responsividade.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand"><span class="brand-symbol"><i class="fa-solid fa-radio"></i></span><span>no ar<span class="green">.</span></span></div>
+  <div class="header-actions">
+    <span class="region"><i class="fa-solid fa-location-dot"></i> CARIRI, CE</span>
+    <button class="round-btn" id="headerSearch"><i class="fa-solid fa-magnifying-glass"></i></button>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <section class="screen active" id="page-home">
+    <div class="welcome">
+      <div class="live-label"><span class="pulse"></span> RÁDIO AO VIVO</div>
+      <h1>O Cariri<br><span>na sua sintonia.</span></h1>
+      <p>As vozes e os sons da nossa região.</p>
+    </div>
+
+    <div class="section-title">
+      <div><small>COMECE POR AQUI</small><h2>Em destaque</h2></div>
+    </div>
+    <div id="featuredRadio" class="featured">
+      <div class="loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Carregando rádios</div>
+    </div>
+
+    <div class="section-title station-heading">
+      <div><small>SINTONIZE SUA CIDADE</small><h2>Estações</h2></div>
+      <span id="radioCount">0 estações</span>
+    </div>
+    <div class="filter-row" id="homeFilters">
+      <button class="filter active" data-filter="Todas">Todas</button>
+      <button class="filter" data-filter="Crato">Crato</button>
+      <button class="filter" data-filter="Juazeiro">Juazeiro</button>
+    </div>
+    <div class="station-list" id="homeRadios"></div>
+  </section>
+
+  <section class="screen" id="page-explore">
+    <div class="screen-heading">
+      <small>DESCUBRA NOVAS SINTONIAS</small>
+      <h1>Explorar</h1>
+    </div>
+    <div class="search-field">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="search" placeholder="Nome da rádio ou cidade">
+    </div>
+    <div class="filter-row" id="exploreFilters">
+      <button class="filter active" data-explore-filter="Todas">Todas</button>
+      <button class="filter" data-explore-filter="Crato">Crato</button>
+      <button class="filter" data-explore-filter="Juazeiro">Juazeiro</button>
+    </div>
+    <div class="station-list" id="exploreRadios"></div>
+  </section>
+
+  <section class="screen" id="page-favorites">
+    <div class="screen-heading">
+      <small>SUA SELEÇÃO PESSOAL</small>
+      <h1>Favoritas</h1>
+      <p>Suas estações preferidas em um só lugar.</p>
+    </div>
+    <div class="station-list" id="favoriteRadios"></div>
+  </section>
+
+  <section class="screen" id="page-settings">
+    <div class="screen-heading">
+      <small>NO AR CARIRI</small>
+      <h1>Ajustes</h1>
+    </div>
+    <div class="setting-item">
+      <div class="setting-icon"><i class="fa-solid fa-location-dot"></i></div>
+      <div><strong>Região</strong><span>Crato e Juazeiro do Norte · Ceará</span></div>
+    </div>
+    <div class="setting-item">
+      <div class="setting-icon"><i class="fa-solid fa-circle-info"></i></div>
+      <div><strong>Sobre o No Ar</strong><span>Versão 1.1.0</span></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="mini-player hidden" id="miniPlayer">
+  <div class="mini-logo"><i class="fa-solid fa-radio"></i></div>
+  <div class="mini-details">
+    <strong id="miniName">Nenhuma estação</strong>
+    <span id="miniStatus">Escolha uma rádio</span>
+  </div>
+  <button id="miniPlay" class="mini-play"><i class="fa-solid fa-play"></i></button>
+  <button id="miniExpand" class="mini-expand"><i class="fa-solid fa-chevron-up"></i></button>
+</div>
+
+<nav class="tab-bar">
+  <button class="tab active" data-page="home"><i class="fa-solid fa-house"></i><span>Início</span></button>
+  <button class="tab" data-page="explore"><i class="fa-solid fa-compass"></i><span>Explorar</span></button>
+  <button class="tab" data-page="favorites"><i class="fa-regular fa-heart"></i><span>Favoritas</span></button>
+  <button class="tab" data-page="settings"><i class="fa-solid fa-sliders"></i><span>Ajustes</span></button>
+</nav>
+
+<div class="player-screen" id="playerOverlay">
+  <div class="player-top">
+    <button id="closePlayer" class="round-btn"><i class="fa-solid fa-chevron-down"></i></button>
+    <span>REPRODUZINDO AGORA</span>
+    <button id="fullFavorite" class="round-btn"><i class="fa-regular fa-heart"></i></button>
+  </div>
+  <div class="player-content">
+    <div class="station-artwork">
+      <div class="art-orbit orbit-one"></div>
+      <div class="art-orbit orbit-two"></div>
+      <i class="fa-solid fa-radio"></i>
+    </div>
+    <div class="player-info">
+      <div class="live-label"><span class="pulse"></span> TRANSMISSÃO AO VIVO</div>
+      <h2 id="fullName">No Ar</h2>
+      <p id="fullCity">Cariri · Ceará</p>
+      <div class="track-info" id="trackInfo">Rádio ao vivo</div>
+    </div>
+    <div class="equalizer" id="equalizer">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="main-controls">
+      <button id="fullPlay" class="main-play"><i class="fa-solid fa-play"></i></button>
+    </div>
+    <div class="volume-control">
+      <i class="fa-solid fa-volume-low"></i>
+      <input id="volumeControl" type="range" min="0" max="1" step=".01" value="1">
+      <i class="fa-solid fa-volume-high"></i>
+    </div>
+    <div class="connection-status" id="playerStatus">Selecione uma estação</div>
+  </div>
+</div>
+
+<audio id="audioPlayer" preload="none"></audio>
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/iniciar-aplicativo.js"></script>
+</body>
+</html>
